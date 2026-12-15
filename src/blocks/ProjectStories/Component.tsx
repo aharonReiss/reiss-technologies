@@ -1,9 +1,11 @@
-import Link from 'next/link'
+import { SiteLink as Link } from '@/i18n/client'
 import React from 'react'
 
 import type { Media, Project, ProjectStoriesBlock as ProjectStoriesBlockProps } from '@/payload-types'
 import { docPath } from '@/utilities/routes'
 import { StoryMedia } from './StoryMedia'
+import { Arrow } from '@/components/Arrow'
+import { getUI } from '@/i18n/server'
 
 const pad = (n: number) => String(n).padStart(2, '0')
 const asMedia = (m: unknown) => (m && typeof m === 'object' ? (m as Media) : null)
@@ -38,14 +40,15 @@ function Phone({ children, className = '' }: { children: React.ReactNode; classN
  * the real site. On desktop the demonstration takes about two thirds of the row
  * and its side alternates; on phones each story is a single large phone screen.
  */
-export function ProjectStoriesBlock({ eyebrow, heading, intro, stories, anchor }: ProjectStoriesBlockProps) {
+export async function ProjectStoriesBlock({ eyebrow, heading, intro, stories, anchor }: ProjectStoriesBlockProps) {
+  const t = await getUI()
   const parts = heading.split(/\*([^*]+)\*/)
   return (
     <section id={anchor || undefined} className="bg-muted text-ink">
       <div className="container-site pt-16 pb-6 md:pt-[14vh] md:pb-[4vh]">
         <header className="max-w-[52rem]">
           {eyebrow && (
-            <p dir="ltr" className="m-0 text-end font-display text-xs font-bold tracking-[0.22em] text-brand md:text-sm">
+            <p dir="ltr" className="m-0 text-end site-ltr:text-start font-display text-xs font-bold tracking-[0.22em] text-brand md:text-sm">
               {eyebrow}
             </p>
           )}
@@ -69,7 +72,7 @@ export function ProjectStoriesBlock({ eyebrow, heading, intro, stories, anchor }
                 <article className="grid gap-y-8 md:grid-cols-12 md:items-center md:gap-x-10">
                   {/* Copy: about a third of the row, on the opposite side from the demonstration. */}
                   <div className={`md:col-span-4 md:row-start-1 ${flip ? 'md:col-start-1' : 'md:col-start-9'}`}>
-                    <p dir="ltr" className="m-0 text-end font-display text-sm font-bold tracking-[0.14em] text-brand">
+                    <p dir="ltr" className="m-0 text-end site-ltr:text-start font-display text-sm font-bold tracking-[0.14em] text-brand">
                       {pad(i + 1)} / {label}
                     </p>
                     <h3 className="mt-3 mb-0 font-display text-[clamp(1.9rem,8.4vw,2.4rem)] leading-[1.05] font-black tracking-[-0.035em] !text-ink md:text-[clamp(2rem,2.9vw,3rem)]">
@@ -81,8 +84,8 @@ export function ProjectStoriesBlock({ eyebrow, heading, intro, stories, anchor }
                         href={href}
                         className="mt-6 hidden min-h-11 items-center gap-2 font-display text-base font-bold text-ink underline decoration-ink/30 underline-offset-[6px] transition-colors hover:text-brand hover:decoration-brand md:inline-flex"
                       >
-                        {s.linkLabel || 'לסיפור הפרויקט המלא'}
-                        <span aria-hidden>←</span>
+                        {s.linkLabel || t.fullProjectStory}
+                        <Arrow />
                       </Link>
                     )}
                   </div>
@@ -134,8 +137,8 @@ export function ProjectStoriesBlock({ eyebrow, heading, intro, stories, anchor }
                       href={href}
                       className="inline-flex min-h-11 items-center gap-2 justify-self-start font-display text-base font-bold text-ink underline decoration-ink/30 underline-offset-[6px] hover:text-brand md:hidden"
                     >
-                      {s.linkLabel || 'לסיפור הפרויקט המלא'}
-                      <span aria-hidden>←</span>
+                      {s.linkLabel || t.fullProjectStory}
+                      <Arrow />
                     </Link>
                   )}
                 </article>

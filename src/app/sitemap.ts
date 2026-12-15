@@ -2,6 +2,8 @@ import type { MetadataRoute } from 'next'
 
 import { getPayloadClient } from '@/utilities/payload'
 import { HOME_SLUG, absoluteURL, docPath } from '@/utilities/routes'
+import { localePath, locales } from '@/i18n/config'
+import { languageAlternates } from '@/utilities/seo'
 
 /**
  * Every published page and case study, without the ones marked noindex. Content
@@ -33,7 +35,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   }
   const newest = (...dates: (string | undefined)[]) => dates.filter(Boolean).sort().at(-1)
 
-  return [
+  const entries: MetadataRoute.Sitemap = [
     ...pages.docs
       .filter((d) => d.slug)
       .map((d) => ({
@@ -50,4 +52,10 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
       .filter((d) => d.slug)
       .map((d) => ({ url: absoluteURL(docPath('posts', d.slug)), lastModified: d.updatedAt, priority: 0.6 })),
   ]
+  // Every page once per language, each listing its versions in the others.
+  const root = absoluteURL('')
+  return entries.flatMap((e) => {
+    const path = e.url.slice(root.length - 1) || '/'
+    return locales.map((l) => ({ ...e, url: absoluteURL(localePath(l, path)), alternates: { languages: languageAlternates(path) } }))
+  })
 }

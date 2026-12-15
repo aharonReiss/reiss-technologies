@@ -1,8 +1,9 @@
-import Link from 'next/link'
+import { SiteLink as Link } from '@/i18n/client'
 import React from 'react'
 
 import { resolveHref } from '@/components/CMSLink'
 import type { CapabilitiesBlock as CapabilitiesBlockProps } from '@/payload-types'
+import { getUI } from '@/i18n/server'
 
 const pad = (n: number) => String(n).padStart(2, '0')
 
@@ -11,9 +12,10 @@ const pad = (n: number) => String(n).padStart(2, '0')
  * rises line by line, the capabilities as one quiet index, a note on what is
  * included versus added per project, and the way on to the services page.
  */
-export function CapabilitiesBlock({ statement, items, note, closing, link, anchor }: CapabilitiesBlockProps) {
+export async function CapabilitiesBlock({ statement, items, note, closing, link, anchor }: CapabilitiesBlockProps) {
   const words = statement.split(/(?<=\.)\s+/).filter(Boolean)
   const list = items ?? []
+  const t = await getUI()
   const href = resolveHref(link)
 
   return (
@@ -70,7 +72,7 @@ export function CapabilitiesBlock({ statement, items, note, closing, link, ancho
             {href && (
               <div data-reveal style={{ ['--i' as string]: 1 }} className="mt-8 md:col-span-4 md:mt-0 md:justify-self-end">
                 <Link href={href} className="btn-primary">
-                  {link?.label || 'לכל השירותים'}
+                  {link?.label || t.allServices}
                 </Link>
               </div>
             )}

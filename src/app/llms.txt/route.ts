@@ -1,7 +1,7 @@
 import { formatPrice } from '@/utilities/format'
 import { getGlobal, getPayloadClient } from '@/utilities/payload'
 import { absoluteURL, docPath } from '@/utilities/routes'
-import { FOUNDER_NAME } from '@/utilities/seo'
+import { ui } from '@/i18n/ui'
 
 // Rebuilt at most hourly; everything comes from the CMS.
 export const revalidate = 3600
@@ -13,7 +13,7 @@ export const revalidate = 3600
  */
 export async function GET() {
   const payload = await getPayloadClient()
-  const settings = await getGlobal('site-settings', 0)
+  const settings = await getGlobal('site-settings', 0, 'he')
   const query = { limit: 100, pagination: false, depth: 0, overrideAccess: false } as const
   const [services, projects, posts] = await Promise.all([
     payload.find({ collection: 'services', sort: '_order', ...query }),
@@ -31,7 +31,7 @@ export async function GET() {
     '',
     `> ${seo?.defaultDescription || settings.tagline || ''}`.trimEnd(),
     '',
-    `סטודיו לבניית אתרים ומערכות Web לעסקים בישראל. נוסד על ידי ${FOUNDER_NAME}. האתר בעברית.`,
+    `סטודיו לבניית אתרים ומערכות Web לעסקים בישראל. נוסד על ידי ${ui.he.founderName}. האתר בעברית, באנגלית (${absoluteURL('/en')}) ובצרפתית (${absoluteURL('/fr')}).`,
     '',
     '## פרטי קשר',
     '',
@@ -47,7 +47,7 @@ export async function GET() {
     ...services.docs.map((s) => {
       const price =
         s.pricing?.price && s.pricing.showPrice !== false
-          ? ` (החל מ־${formatPrice(s.pricing.price)}${s.pricing.priceNote ? ` ${s.pricing.priceNote}` : ''})`
+          ? ` (החל מ־${formatPrice(s.pricing.price, 'he')}${s.pricing.priceNote ? ` ${s.pricing.priceNote}` : ''})`
           : ''
       return line(s.title.replace(/\.$/, '') + price, absoluteURL(docPath('services', s.slug)), s.excerpt)
     }),

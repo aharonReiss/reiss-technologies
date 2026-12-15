@@ -5,6 +5,7 @@ import { CMSLink } from '@/components/CMSLink'
 import { Section, SectionHeader } from '@/components/Section'
 import type { BlogTeaserBlock as BlogTeaserBlockProps } from '@/payload-types'
 import { getPayloadClient } from '@/utilities/payload'
+import { getLocale } from '@/i18n/server'
 
 export async function BlogTeaserBlock({
   eyebrow,
@@ -20,7 +21,7 @@ export async function BlogTeaserBlock({
   const payload = await getPayloadClient()
   const categoryId = category && typeof category === 'object' ? category.id : category
   const { docs: posts } = await payload.find({
-    collection: 'posts',
+    locale: await getLocale(), collection: 'posts',
     where: categoryId ? { categories: { in: [categoryId] } } : undefined,
     sort: '-publishedAt',
     limit: limit || 0,

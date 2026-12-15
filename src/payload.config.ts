@@ -29,6 +29,8 @@ import { Header } from './globals/Header'
 import { Questionnaire } from './globals/Questionnaire'
 import { SiteSettings } from './globals/SiteSettings'
 import { revalidateHooks } from './hooks/revalidate'
+import { defaultLocale, localeMeta, localePath, locales, type Locale } from './i18n/config'
+import { localized } from './i18n/localizeFields'
 import { docPath, getServerURL, linkableCollections } from './utilities/routes'
 
 const filename = fileURLToPath(import.meta.url)
@@ -79,23 +81,30 @@ export default buildConfig({
       },
     },
   },
+  // The content languages: chosen at the top of the admin, next to the document.
+  // Anything not translated yet falls back to the Hebrew text on the site.
+  localization: {
+    locales: locales.map((code) => ({ code, label: localeMeta[code].label, rtl: localeMeta[code].dir === 'rtl' })),
+    defaultLocale,
+    fallback: true,
+  },
   collections: [
-    Pages,
-    Services,
-    Projects,
-    Posts,
-    Categories,
-    Testimonials,
-    FAQs,
-    Clients,
-    Media,
+    localized(Pages),
+    localized(Services),
+    localized(Projects),
+    localized(Posts),
+    localized(Categories),
+    localized(Testimonials),
+    localized(FAQs),
+    localized(Clients),
+    localized(Media),
     Leads,
     Users,
     ClientProfiles,
     ClientFiles,
     ShortLinks,
   ],
-  globals: [Header, Footer, SiteSettings, Questionnaire],
+  globals: [localized(Header), localized(Footer), localized(SiteSettings), Questionnaire],
   editor: richTextEditor,
   secret: process.env.PAYLOAD_SECRET || '',
   typescript: {
@@ -123,8 +132,8 @@ export default buildConfig({
     seoPlugin({
       // Fields are placed manually in each collection's SEO tab (src/fields/seo.ts).
       generateTitle: ({ doc }) => doc?.title ?? '',
-      generateURL: ({ doc, collectionConfig }) =>
-        `${getServerURL()}${docPath(collectionConfig?.slug ?? 'pages', doc?.slug)}`,
+      generateURL: ({ doc, collectionConfig, locale }) =>
+        `${getServerURL()}${localePath((locale as Locale) || defaultLocale, docPath(collectionConfig?.slug ?? 'pages', doc?.slug))}`,
     }),
     redirectsPlugin({
       collections: linkableCollections,

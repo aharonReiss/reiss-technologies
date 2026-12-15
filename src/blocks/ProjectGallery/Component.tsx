@@ -4,6 +4,7 @@ import type { Media, ProjectGalleryBlock as ProjectGalleryBlockProps } from '@/p
 import { getPayloadClient } from '@/utilities/payload'
 import { docPath } from '@/utilities/routes'
 import { ProjectGallery, type GalleryCard } from './ProjectGallery'
+import { getLocale } from '@/i18n/server'
 
 const media = (m: unknown): Media | null => (m && typeof m === 'object' && (m as Media).url ? (m as Media) : null)
 
@@ -15,7 +16,7 @@ const media = (m: unknown): Media | null => (m && typeof m === 'object' && (m as
 export async function ProjectGalleryBlock({ heading, intro, anchor }: ProjectGalleryBlockProps) {
   const payload = await getPayloadClient()
   const { docs } = await payload.find({
-    collection: 'projects',
+    locale: await getLocale(), collection: 'projects',
     sort: '_order',
     limit: 100,
     pagination: false,

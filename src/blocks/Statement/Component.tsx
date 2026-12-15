@@ -1,9 +1,10 @@
-import Link from 'next/link'
+import { SiteLink as Link } from '@/i18n/client'
 import React from 'react'
 
 import { resolveHref } from '@/components/CMSLink'
 
 import type { StatementBlock as StatementBlockProps } from '@/payload-types'
+import { Arrow } from '@/components/Arrow'
 
 /** A pause between sections: one large line on navy, one phrase in Electric Blue. */
 export function StatementBlock({ heading, text, cta, ctaNote, anchor }: StatementBlockProps) {
@@ -28,7 +29,7 @@ export function StatementBlock({ heading, text, cta, ctaNote, anchor }: Statemen
               className="group inline-flex min-h-14 items-center justify-center gap-3 rounded-full bg-brand px-7 font-display text-[1.0625rem] font-bold whitespace-nowrap text-white max-[380px]:w-full sm:px-8 sm:text-lg no-underline transition-colors hover:bg-white hover:text-ink focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-white"
             >
               {cta!.label}
-              <span aria-hidden className="transition-transform duration-300 group-hover:-translate-x-1">←</span>
+              <Arrow className="transition-transform duration-300 group-hover:-translate-x-1 site-ltr:group-hover:translate-x-1" />
             </Link>
             {ctaNote && <p className="mt-4 mb-0 text-sm leading-relaxed text-white/55">{ctaNote}</p>}
           </div>

@@ -1,5 +1,5 @@
 import type { Metadata } from 'next'
-import Link from 'next/link'
+import { SiteLink as Link } from '@/i18n/client'
 import { notFound } from 'next/navigation'
 import React from 'react'
 
@@ -13,6 +13,9 @@ import { cn } from '@/utilities/cn'
 import { getDocBySlug, getGlobal, getPayloadClient } from '@/utilities/payload'
 import { absoluteURL, docPath } from '@/utilities/routes'
 import { buildMetadata, jsonLd, shareImage } from '@/utilities/seo'
+import { Arrow } from '@/components/Arrow'
+import { getLocale, getUI } from '@/i18n/server'
+import { localePath } from '@/i18n/config'
 
 type Args = { params: Promise<{ slug: string }> }
 
@@ -38,6 +41,7 @@ async function neighbours(current: Project) {
   const payload = await getPayloadClient()
   const { docs } = await payload.find({
     collection: 'projects',
+    locale: await getLocale(),
     sort: '_order',
     limit: 1000,
     pagination: false,
@@ -72,6 +76,7 @@ export default async function ProjectPage({ params }: Args) {
   const project = await getDocBySlug('projects', decodeURIComponent(slug))
   if (!project) notFound()
 
+  const [locale, t] = await Promise.all([getLocale(), getUI()])
   const { prev, next } = await neighbours(project)
   const results = (project.results ?? []).filter((r) => r.value && r.label)
   // A real testimonial only; temporary ones are never shown on a case study.
@@ -84,7 +89,7 @@ export default async function ProjectPage({ params }: Args) {
   const phone = [project.mobilePreview, project.mobileScreenshot].find(media)
   const details = (project.details ?? []).map((d) => ({ ...d, images: (d.images ?? []).filter(media) }))
   const live = project.websiteUrl
-  const url = absoluteURL(docPath('projects', project.slug))
+  const url = absoluteURL(localePath(locale, docPath('projects', project.slug)))
 
   // The case study as a creative work by the studio, and its place in the site.
   const structured = [
@@ -94,7 +99,7 @@ export default async function ProjectPage({ params }: Args) {
       name: project.title,
       description: project.excerpt,
       url,
-      inLanguage: 'he',
+      inLanguage: locale,
       image: shareImage(hero)?.url,
       creator: { '@id': `${absoluteURL('/')}#organization` },
       ...(live ? { sameAs: live } : {}),
@@ -103,8 +108,8 @@ export default async function ProjectPage({ params }: Args) {
       '@context': 'https://schema.org',
       '@type': 'BreadcrumbList',
       itemListElement: [
-        { '@type': 'ListItem', position: 1, name: 'ראשי', item: absoluteURL('/') },
-        { '@type': 'ListItem', position: 2, name: 'הפרויקטים שלנו', item: absoluteURL(docPath('pages', 'projects')) },
+        { '@type': 'ListItem', position: 1, name: t.home, item: absoluteURL(localePath(locale, '/')) },
+        { '@type': 'ListItem', position: 2, name: t.ourProjects, item: absoluteURL(localePath(locale, docPath('pages', 'projects'))) },
         { '@type': 'ListItem', position: 3, name, item: url },
       ],
     },
@@ -120,7 +125,7 @@ export default async function ProjectPage({ params }: Args) {
         <div className="container-site pt-10 md:pt-[7vh]">
           <p className="cs-fade m-0 mb-5 text-sm font-semibold tracking-wide text-white/55 md:mb-6">
             <Link href={docPath('pages', 'projects')} className="text-white/55 no-underline hover:text-white">
-              הפרויקטים שלנו
+              {t.ourProjects}
             </Link>
             {project.year && <span> · {project.year}</span>}
           </p>
@@ -139,13 +144,13 @@ export default async function ProjectPage({ params }: Args) {
             <dl className="m-0 grid content-start gap-5 text-[15px]">
               {project.tags && project.tags.length > 0 && (
                 <div>
-                  <dt className="mb-1 text-xs font-semibold tracking-[0.12em] text-white/45">קטגוריה</dt>
+                  <dt className="mb-1 text-xs font-semibold tracking-[0.12em] text-white/45">{t.category}</dt>
                   <dd className="m-0 text-white/85">{project.tags.join(' · ')}</dd>
                 </div>
               )}
               {services.length > 0 && (
                 <div>
-                  <dt className="mb-1 text-xs font-semibold tracking-[0.12em] text-white/45">מה עשינו</dt>
+                  <dt className="mb-1 text-xs font-semibold tracking-[0.12em] text-white/45">{t.whatWeDid}</dt>
                   <dd className="m-0 flex flex-wrap gap-x-1 text-white/85">
                     {services.map((s, i) => (
                       <React.Fragment key={s.id}>
@@ -166,7 +171,7 @@ export default async function ProjectPage({ params }: Args) {
                     rel="noopener noreferrer"
                     className="inline-block border-b border-white/50 pb-0.5 font-display font-bold text-white no-underline hover:border-brand hover:text-brand"
                   >
-                    לצפייה באתר החי ↗
+                    {t.viewLive} ↗
                   </a>
                 </div>
               )}
@@ -193,8 +198,8 @@ export default async function ProjectPage({ params }: Args) {
         <section className="bg-muted text-ink">
           <div className="container-site grid gap-14 py-20 md:gap-24 md:py-[16vh]">
             {[
-              { title: 'האתגר', body: project.challenge },
-              { title: 'הפתרון', body: project.solution },
+              { title: t.challenge, body: project.challenge },
+              { title: t.solution, body: project.solution },
             ].map(
               (b) =>
                 b.body && (
@@ -213,11 +218,11 @@ export default async function ProjectPage({ params }: Args) {
 
       {/* B2 – the result: only numbers entered in the CMS, never made up */}
       {results.length > 0 && (
-        <section aria-label="התוצאה" className="bg-muted text-ink">
+        <section aria-label={t.result} className="bg-muted text-ink">
           <div className="container-site pb-20 md:pb-[14vh]">
             <div data-reveal className="grid gap-5 border-t border-line pt-10 md:grid-cols-[minmax(0,5fr)_minmax(0,7fr)] md:gap-16 md:pt-14">
               <h2 className="m-0 font-display text-[clamp(2.4rem,5.5vw,5rem)] leading-[0.95] font-extrabold tracking-[-0.03em] !text-ink">
-                התוצאה<span className="text-brand">.</span>
+                {t.result}<span className="text-brand">.</span>
               </h2>
               <dl className="m-0 grid grid-cols-2 gap-x-8 gap-y-8">
                 {results.map((r, i) => (
@@ -241,13 +246,13 @@ export default async function ProjectPage({ params }: Args) {
 
       {/* C – the desktop site, scrolling inside a frame that is pinned on desktop */}
       {scroll && (
-        <section aria-label="האתר בדסקטופ" className="bg-muted pb-16 md:pb-0">
+        <section aria-label={t.onDesktop} className="bg-muted pb-16 md:pb-0">
           <div className="container-site">
             <h2
               data-reveal
               className="m-0 border-t border-line pt-8 font-display text-[clamp(1.75rem,3vw,2.5rem)] font-extrabold tracking-tight !text-ink"
             >
-              האתר בדסקטופ<span className="text-brand">.</span>
+              {t.onDesktop}<span className="text-brand">.</span>
             </h2>
           </div>
           <div data-pin className="md:h-[190vh]">
@@ -270,11 +275,11 @@ export default async function ProjectPage({ params }: Args) {
 
       {/* D – the mobile site: one phone with the whole site inside, explored by scrolling it */}
       {phone && (
-        <section aria-label="האתר במובייל" className="section-dark overflow-hidden bg-ink text-white/70">
+        <section aria-label={t.onMobile} className="section-dark overflow-hidden bg-ink text-white/70">
           <div className="container-site grid justify-items-center gap-12 py-20 md:grid-cols-[minmax(0,5fr)_minmax(0,7fr)] md:items-center md:justify-items-stretch md:gap-16 md:py-[14vh]">
             <div data-reveal className="justify-self-stretch">
               <h2 className="m-0 font-display text-[clamp(2.4rem,5.5vw,5rem)] leading-[0.95] font-extrabold tracking-[-0.03em] !text-white">
-                גם בכף היד<span className="text-brand">.</span>
+                {t.inYourHand}<span className="text-brand">.</span>
               </h2>
               {project.mobileNote && (
                 <p className="mt-6 mb-0 max-w-[38ch] text-lg leading-[1.75] text-white/80">{project.mobileNote}</p>
@@ -290,7 +295,7 @@ export default async function ProjectPage({ params }: Args) {
 
       {/* E – details that matter: image and text alternate sides */}
       {details.length > 0 && (
-        <section aria-label="פרטים שעושים את ההבדל" className="bg-muted text-ink">
+        <section aria-label={t.detailsThatMatter} className="bg-muted text-ink">
           <div className="container-site grid gap-20 py-20 md:gap-[18vh] md:py-[16vh]">
             {details.map((d, i) => (
               <div key={d.id ?? i} className="grid gap-7 md:grid-cols-12 md:items-center md:gap-12">
@@ -360,12 +365,12 @@ export default async function ProjectPage({ params }: Args) {
 
       {/* The client's own words, when there is a real testimonial for this project */}
       {testimonial && (
-        <section aria-label="מה הלקוח אומר" className="bg-muted text-ink">
+        <section aria-label={t.clientSays} className="bg-muted text-ink">
           <figure data-reveal className="container-site m-0 py-20 md:py-[14vh]">
             <blockquote className="m-0 max-w-[30ch] font-display text-[clamp(1.6rem,3.4vw,2.9rem)] leading-[1.25] font-bold tracking-tight text-ink">
-              <span aria-hidden className="text-brand">״</span>
+              <span aria-hidden className="text-brand">{t.openQuote}</span>
               {testimonial.quote}
-              <span aria-hidden className="text-brand">״</span>
+              <span aria-hidden className="text-brand">{t.closeQuote}</span>
             </blockquote>
             <figcaption className="mt-6 text-base text-body md:text-lg">
               <span className="font-semibold text-ink">{testimonial.name}</span>
@@ -386,7 +391,7 @@ export default async function ProjectPage({ params }: Args) {
               className="group mb-20 flex flex-wrap items-baseline justify-between gap-4 border-y border-white/15 py-7 text-white no-underline md:mb-[14vh] md:py-9"
             >
               <span className="font-display text-[clamp(1.6rem,3.2vw,2.75rem)] font-extrabold tracking-tight transition-colors group-hover:text-brand">
-                לצפייה באתר החי ↗
+                {t.viewLive} ↗
               </span>
               <span dir="ltr" className="text-sm text-white/55 md:text-base">
                 {displayUrl(live)}
@@ -397,49 +402,49 @@ export default async function ProjectPage({ params }: Args) {
           <h2 className="m-0 font-display text-[clamp(2.8rem,8.5vw,8rem)] leading-[0.95] font-black tracking-[-0.04em] !text-white">
             <span className="block overflow-hidden pb-[0.06em]">
               <span data-reveal="mask" suppressHydrationWarning className="block">
-                אהבתם את מה
+                {t.likedLine1}
               </span>
             </span>
             <span className="block overflow-hidden pb-[0.06em]">
               <span data-reveal="mask" suppressHydrationWarning style={{ '--i': 1 } as React.CSSProperties} className="block">
-                שראיתם<span className="text-brand">?</span>
+                {t.likedLine2}<span className="text-brand">?</span>
               </span>
             </span>
           </h2>
           <div data-reveal className="mt-8 flex flex-col gap-7 md:mt-10 md:flex-row md:items-center md:justify-between">
             <p className="m-0 max-w-[34ch] text-lg leading-[1.6] text-white/85 md:text-2xl">
-              בואו נבנה משהו שעובד גם בשביל העסק שלכם.
+              {t.likedText}
             </p>
             <Link href={docPath('pages', 'contact')} className="btn btn-accent max-md:w-full max-md:justify-center">
-              בואו נדבר
+              {t.letsTalk}
             </Link>
           </div>
 
-          <nav aria-label="ניווט בין פרויקטים" className="mt-20 border-t border-white/15 pt-10 md:mt-[14vh]">
+          <nav aria-label={t.projectsNav} className="mt-20 border-t border-white/15 pt-10 md:mt-[14vh]">
             {/* After the last project the way on is back to the whole portfolio. */}
             <Link
               href={next ? docPath('projects', next.slug) : docPath('pages', 'projects')}
               className="group block text-white no-underline"
             >
               <span className="block text-sm font-semibold tracking-wide text-white/55">
-                {next ? 'הפרויקט הבא' : 'ראיתם את כולם'}
+                {next ? t.nextProject : t.seenAll}
               </span>
               <span className="type-display mt-4 block text-[clamp(2.25rem,6vw,5.5rem)] leading-[0.95] text-white transition-colors group-hover:text-brand">
-                {next ? shortTitle(next.title) : 'לכל הפרויקטים'} ←
+                {next ? shortTitle(next.title) : t.allProjects} <Arrow className="ms-[0.08em]" />
               </span>
             </Link>
             {/* The way back: the previous project, small, and the whole portfolio. */}
             <div className="mt-10 flex flex-wrap items-baseline justify-between gap-x-8 gap-y-3 text-base">
               {prev ? (
                 <Link href={docPath('projects', prev.slug)} className="text-white/70 no-underline hover:text-brand">
-                  → הפרויקט הקודם: <span className="font-semibold text-white">{shortTitle(prev.title)}</span>
+                  <Arrow back /> {t.previousProject} <span className="font-semibold text-white">{shortTitle(prev.title)}</span>
                 </Link>
               ) : (
                 <span />
               )}
               {next && (
                 <Link href={docPath('pages', 'projects')} className="text-white/70 no-underline hover:text-brand">
-                  לכל הפרויקטים ←
+                  {t.allProjects} <Arrow />
                 </Link>
               )}
             </div>

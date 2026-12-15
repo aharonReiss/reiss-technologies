@@ -6,6 +6,7 @@ import { Section, SectionHeader } from '@/components/Section'
 import type { Project, ProjectsGridBlock as ProjectsGridBlockProps } from '@/payload-types'
 import { cn } from '@/utilities/cn'
 import { getPayloadClient } from '@/utilities/payload'
+import { getLocale } from '@/i18n/server'
 
 export async function ProjectsGridBlock({
   eyebrow,
@@ -26,7 +27,7 @@ export async function ProjectsGridBlock({
   } else {
     const payload = await getPayloadClient()
     const res = await payload.find({
-      collection: 'projects',
+      locale: await getLocale(), collection: 'projects',
       where: mode === 'featured' ? { featured: { equals: true } } : undefined,
       sort: '_order',
       limit: limit || 0,

@@ -4,6 +4,9 @@ import React, { useEffect, useRef } from 'react'
 
 import { Media } from '@/components/Media'
 import type { Media as MediaDoc } from '@/payload-types'
+import { Arrow } from '@/components/Arrow'
+import { useLocale } from '@/i18n/client'
+import { localeMeta, localePath } from '@/i18n/config'
 
 export type GalleryCard = {
   id: number
@@ -44,6 +47,7 @@ function geometry(W: number, cw: number) {
  * list (CSS).
  */
 export function ProjectGallery({ id, heading, intro, cards }: Props) {
+  const locale = useLocale()
   const outer = useRef<HTMLDivElement>(null)
   const view = useRef<HTMLDivElement>(null)
   const track = useRef<HTMLOListElement>(null)
@@ -162,7 +166,7 @@ export function ProjectGallery({ id, heading, intro, cards }: Props) {
                 <span ref={counter} className="text-white">01</span> / {pad(cards.length)}
               </span>
               <span className="relative h-px flex-1 bg-white/15">
-                <span ref={bar} className="absolute inset-0 origin-right scale-x-0 bg-brand" />
+                <span ref={bar} className="absolute inset-0 origin-right site-ltr:origin-left scale-x-0 bg-brand" />
               </span>
             </div>
           )}
@@ -173,8 +177,8 @@ export function ProjectGallery({ id, heading, intro, cards }: Props) {
               <li key={c.id} className="pg-card" style={{ '--i': i } as React.CSSProperties}>
                 <div className="pg-tilt">
                   <a
-                    href={c.href}
-                    dir="rtl"
+                    href={localePath(locale, c.href)}
+                    dir={localeMeta[locale].dir}
                     className="group pg-image relative block overflow-hidden rounded-[1.25rem] bg-white/5 text-white no-underline outline-none focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-brand md:rounded-[1.5rem]"
                   >
                     <Media
@@ -200,9 +204,9 @@ export function ProjectGallery({ id, heading, intro, cards }: Props) {
                       </div>
                       <span
                         aria-hidden
-                        className="grid size-11 shrink-0 place-items-center rounded-full bg-white text-lg text-ink transition duration-300 group-hover:-translate-x-1 group-hover:bg-brand group-hover:text-white group-active:bg-brand group-active:text-white motion-reduce:transition-none md:size-12"
+                        className="grid size-11 shrink-0 place-items-center rounded-full bg-white text-lg text-ink transition duration-300 group-hover:-translate-x-1 site-ltr:group-hover:translate-x-1 group-hover:bg-brand group-hover:text-white group-active:bg-brand group-active:text-white motion-reduce:transition-none md:size-12"
                       >
-                        ←
+                        <Arrow />
                       </span>
                     </div>
                   </a>

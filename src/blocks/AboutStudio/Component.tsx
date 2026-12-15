@@ -1,4 +1,4 @@
-import Link from 'next/link'
+import { SiteLink as Link } from '@/i18n/client'
 import React from 'react'
 
 import { resolveHref } from '@/components/CMSLink'
@@ -8,6 +8,7 @@ import { Blueprint } from './Blueprint'
 import { Experience } from './Experience'
 import { FounderReveal } from './FounderReveal'
 import { LanguageFlip } from './LanguageFlip'
+import { Arrow } from '@/components/Arrow'
 
 /** "first part. *second part.*" → the starred part on its own line, in Electric Blue. */
 function Split({ text, dark }: { text: string; dark?: boolean }) {
@@ -96,7 +97,7 @@ export function AboutStudioBlock({ intro, experience, founder, proof, closing, a
                     className="group inline-flex min-h-14 items-center justify-center gap-3 rounded-full bg-white px-8 font-display text-lg font-bold whitespace-nowrap text-ink no-underline transition-colors hover:bg-ink hover:text-white focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-white max-[380px]:w-full"
                   >
                     {l.label}
-                    <span aria-hidden className="transition-transform duration-300 group-hover:-translate-x-1">←</span>
+                    <Arrow className="transition-transform duration-300 group-hover:-translate-x-1 site-ltr:group-hover:translate-x-1" />
                   </Link>
                 ) : (
                   <Link

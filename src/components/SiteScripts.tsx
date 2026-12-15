@@ -3,7 +3,9 @@ import React from 'react'
 
 import { getGlobal } from '@/utilities/payload'
 import { absoluteURL } from '@/utilities/routes'
-import { FOUNDER_NAME, founderRef, jsonLd, organizationRef, shareImage } from '@/utilities/seo'
+import { founderRef, jsonLd, organizationRef, shareImage } from '@/utilities/seo'
+import { getLocale, getUI } from '@/i18n/server'
+import { localePath, locales } from '@/i18n/config'
 
 /**
  * Everything third-party, driven by Site Settings: Google Analytics 4 (only with
@@ -12,6 +14,7 @@ import { FOUNDER_NAME, founderRef, jsonLd, organizationRef, shareImage } from '@
  */
 export async function SiteScripts() {
   const settings = await getGlobal('site-settings', 1)
+  const [locale, t] = await Promise.all([getLocale(), getUI()])
   const { contact, seo, integrations } = settings
   // One field takes either a GA4 Measurement ID (G-…) or a Tag Manager container (GTM-…).
   const ga = integrations?.ga4Id?.trim()
@@ -42,7 +45,7 @@ export async function SiteScripts() {
       email: contact?.email || undefined,
       address: contact?.address ? { '@type': 'PostalAddress', streetAddress: contact.address, addressCountry: 'IL' } : undefined,
       areaServed: { '@type': 'Country', name: 'Israel' },
-      knowsLanguage: ['he', 'en'],
+      knowsLanguage: [...locales],
       founder: founderRef(),
       ...(sameAs.length ? { sameAs } : {}),
     },
@@ -50,10 +53,10 @@ export async function SiteScripts() {
       '@context': 'https://schema.org',
       '@type': 'Person',
       '@id': founderRef()['@id'],
-      name: FOUNDER_NAME,
-      jobTitle: 'מייסד',
+      name: t.founderName,
+      jobTitle: t.founderJob,
       worksFor: organizationRef(),
-      url: absoluteURL('/about'),
+      url: absoluteURL(localePath(locale, '/about')),
     },
     {
       '@context': 'https://schema.org',
@@ -61,7 +64,7 @@ export async function SiteScripts() {
       '@id': `${home}#website`,
       name,
       url: home,
-      inLanguage: 'he',
+      inLanguage: [...locales],
       publisher: { '@id': `${home}#organization` },
     },
   ]
@@ -89,7 +92,8 @@ export async function SiteScripts() {
         <Script
           src="https://nagish.pashut.app/widget.js"
           strategy="afterInteractive"
-          data-lang="he"
+          // The widget speaks Hebrew, English and Arabic only.
+          data-lang={locale === 'he' ? 'he' : 'en'}
           data-position={a11y?.position || 'left'}
           data-color="#4355f5"
           data-statement={a11y?.statementUrl || undefined}

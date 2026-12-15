@@ -1,23 +1,36 @@
 import type { SerializedEditorState } from '@payloadcms/richtext-lexical/lexical'
+import type { SerializedAutoLinkNode, SerializedLinkNode } from '@payloadcms/richtext-lexical'
 import {
+  type JSXConverterArgs,
   type JSXConvertersFunction,
-  LinkJSXConverter,
   RichText as LexicalRichText,
 } from '@payloadcms/richtext-lexical/react'
 import React from 'react'
 
+import { SiteAnchor } from '@/i18n/client'
 import { cn } from '@/utilities/cn'
 import { docPath } from '@/utilities/routes'
 
+/** Links inside text, kept in the page's language. */
+function link({ node, nodesToJSX }: JSXConverterArgs<SerializedLinkNode | SerializedAutoLinkNode>) {
+  const { doc, linkType, newTab, url } = node.fields
+  const href =
+    linkType === 'internal'
+      ? doc && typeof doc.value === 'object'
+        ? docPath(doc.relationTo, (doc.value as { slug?: string }).slug)
+        : '/'
+      : (url ?? '')
+  return (
+    <SiteAnchor href={href} {...(newTab ? { rel: 'noopener noreferrer', target: '_blank' } : {})}>
+      {nodesToJSX({ nodes: node.children })}
+    </SiteAnchor>
+  )
+}
+
 const converters: JSXConvertersFunction = ({ defaultConverters }) => ({
   ...defaultConverters,
-  ...LinkJSXConverter({
-    internalDocToHref: ({ linkNode }) => {
-      const doc = linkNode.fields.doc
-      if (!doc || typeof doc.value !== 'object') return '/'
-      return docPath(doc.relationTo, (doc.value as { slug?: string }).slug)
-    },
-  }),
+  autolink: link,
+  link,
 })
 
 type Props = {

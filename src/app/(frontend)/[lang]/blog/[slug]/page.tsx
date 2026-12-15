@@ -1,5 +1,5 @@
 import type { Metadata } from 'next'
-import Link from 'next/link'
+import { SiteLink as Link } from '@/i18n/client'
 import { notFound } from 'next/navigation'
 import React from 'react'
 
@@ -9,11 +9,13 @@ import { RichText } from '@/components/RichText'
 import type { Category, Post } from '@/payload-types'
 import { getDocBySlug, getGlobal, getPayloadClient } from '@/utilities/payload'
 import { absoluteURL, docPath } from '@/utilities/routes'
-import { FOUNDER_NAME, buildMetadata, founderRef, jsonLd, organizationRef, shareImage } from '@/utilities/seo'
+import { buildMetadata, founderRef, jsonLd, organizationRef, shareImage } from '@/utilities/seo'
+import { Arrow } from '@/components/Arrow'
+import { getLocale, getUI } from '@/i18n/server'
+import { localePath } from '@/i18n/config'
+import { formatDate } from '@/utilities/format'
 
 type Args = { params: Promise<{ slug: string }> }
-
-const dateFormat = new Intl.DateTimeFormat('he-IL', { dateStyle: 'long' })
 
 export async function generateStaticParams() {
   const payload = await getPayloadClient()
@@ -33,12 +35,14 @@ export default async function PostPage({ params }: Args) {
   const post = await getDocBySlug('posts', decodeURIComponent(slug))
   if (!post) notFound()
 
+  const [locale, t] = await Promise.all([getLocale(), getUI()])
   const categories = (post.categories ?? []).filter((c): c is Category => typeof c === 'object')
   const chosen = (post.relatedPosts ?? []).filter((p): p is Post => typeof p === 'object' && p._status !== 'draft')
   const payload = await getPayloadClient()
   // Articles picked in the admin first, topped up with the latest ones, so every article links on.
   const { docs: latest } = await payload.find({
     collection: 'posts',
+    locale,
     where: { id: { not_in: [post.id, ...chosen.map((p) => p.id)] } },
     sort: '-publishedAt',
     limit: Math.max(0, 3 - chosen.length),
@@ -48,13 +52,14 @@ export default async function PostPage({ params }: Args) {
   const related = [...chosen, ...latest].slice(0, 3)
   const { docs: services } = await payload.find({
     collection: 'services',
+    locale,
     sort: '_order',
     limit: 6,
     depth: 0,
     overrideAccess: false,
     select: { title: true, slug: true, excerpt: true },
   })
-  const url = absoluteURL(docPath('posts', post.slug))
+  const url = absoluteURL(localePath(locale, docPath('posts', post.slug)))
 
   const structured = [
     {
@@ -64,7 +69,7 @@ export default async function PostPage({ params }: Args) {
       description: post.meta?.description || post.excerpt || undefined,
       url,
       mainEntityOfPage: url,
-      inLanguage: 'he',
+      inLanguage: locale,
       image: shareImage(post.heroImage)?.url,
       datePublished: post.publishedAt || post.createdAt,
       dateModified: post.updatedAt,
@@ -75,8 +80,8 @@ export default async function PostPage({ params }: Args) {
       '@context': 'https://schema.org',
       '@type': 'BreadcrumbList',
       itemListElement: [
-        { '@type': 'ListItem', position: 1, name: 'ראשי', item: absoluteURL('/') },
-        { '@type': 'ListItem', position: 2, name: 'בלוג', item: absoluteURL('/blog') },
+        { '@type': 'ListItem', position: 1, name: t.home, item: absoluteURL(localePath(locale, '/')) },
+        { '@type': 'ListItem', position: 2, name: t.blog, item: absoluteURL(localePath(locale, '/blog')) },
         { '@type': 'ListItem', position: 3, name: post.title, item: url },
       ],
     },
@@ -90,7 +95,7 @@ export default async function PostPage({ params }: Args) {
         <div className="mx-auto max-w-[760px]">
           <p className="m-0 mb-5 flex flex-wrap items-center gap-x-3 gap-y-1 text-sm font-semibold">
             <Link href="/blog" className="text-body no-underline hover:text-brand">
-              בלוג
+              {t.blog}
             </Link>
             {categories.map((c) => (
               <span key={c.id} className="text-brand">
@@ -99,7 +104,7 @@ export default async function PostPage({ params }: Args) {
             ))}
             {post.publishedAt && (
               <time dateTime={post.publishedAt} className="text-body/80">
-                {dateFormat.format(new Date(post.publishedAt))}
+                {formatDate(post.publishedAt, locale)}
               </time>
             )}
           </p>
@@ -108,11 +113,11 @@ export default async function PostPage({ params }: Args) {
           </h1>
           {post.excerpt && <p className="mt-6 mb-0 text-lg leading-[1.7] text-body md:text-xl">{post.excerpt}</p>}
           <p className="mt-5 mb-0 text-sm text-body/80">
-            מאת{' '}
+            {t.by}{' '}
             <Link href="/about" rel="author" className="font-semibold text-ink no-underline hover:text-brand">
-              {FOUNDER_NAME}
+              {t.founderName}
             </Link>
-            , מייסד REISS DIGITAL
+            {t.founderOf}
           </p>
         </div>
         {post.heroImage && (
@@ -132,10 +137,10 @@ export default async function PostPage({ params }: Args) {
       </div>
 
       {services.length > 0 && (
-        <nav aria-label="השירותים שלנו" className="container-site pb-16 md:pb-20">
+        <nav aria-label={t.ourServices} className="container-site pb-16 md:pb-20">
           <div className="mx-auto max-w-[760px] rounded-card border border-line bg-white p-6 md:p-8">
             <h2 className="m-0 font-display text-xl font-extrabold tracking-tight !text-ink md:text-2xl">
-              איך אנחנו יכולים לעזור<span className="text-brand">?</span>
+              {t.howCanWeHelp}<span className="text-brand">?</span>
             </h2>
             <ul className="mt-5 mb-0 grid list-none gap-0 divide-y divide-line p-0">
               {services.map((s) => (
@@ -147,9 +152,7 @@ export default async function PostPage({ params }: Args) {
                       </span>
                       {s.excerpt && <span className="mt-0.5 block text-[15px] leading-relaxed text-body">{s.excerpt}</span>}
                     </span>
-                    <span aria-hidden className="shrink-0 text-brand">
-                      ←
-                    </span>
+                    <Arrow className="shrink-0 text-brand" />
                   </Link>
                 </li>
               ))}
@@ -159,9 +162,9 @@ export default async function PostPage({ params }: Args) {
       )}
 
       {related.length > 0 && (
-        <section aria-label="מאמרים קשורים" className="container-site border-t border-line py-16 md:py-20">
+        <section aria-label={t.relatedPosts} className="container-site border-t border-line py-16 md:py-20">
           <h2 className="m-0 mb-10 font-display text-[clamp(1.75rem,3vw,2.5rem)] font-extrabold tracking-tight !text-ink">
-            עוד מאמרים<span className="text-brand">.</span>
+            {t.morePosts}<span className="text-brand">.</span>
           </h2>
           <div className="grid gap-x-6 gap-y-12 md:grid-cols-2 lg:grid-cols-3">
             {related.map((p) => (
@@ -174,10 +177,10 @@ export default async function PostPage({ params }: Args) {
       <footer className="section-dark bg-ink text-white/70">
         <div className="container-site flex flex-col gap-7 py-16 md:flex-row md:items-center md:justify-between md:py-20">
           <p className="m-0 max-w-[34ch] font-display text-[clamp(1.6rem,3vw,2.4rem)] leading-[1.15] font-extrabold !text-white">
-            רוצים אתר שעובד בשביל העסק שלכם<span className="text-brand">?</span>
+            {t.postCta}<span className="text-brand">?</span>
           </p>
           <Link href={docPath('pages', 'contact')} className="btn btn-accent max-md:w-full max-md:justify-center">
-            בואו נדבר
+            {t.letsTalk}
           </Link>
         </div>
       </footer>

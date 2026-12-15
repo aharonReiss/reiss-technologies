@@ -3,6 +3,9 @@
 import React, { useEffect, useRef } from 'react'
 
 import { REVEAL_END } from '../Manifesto/ColorReveal'
+import { Arrow } from '@/components/Arrow'
+import { useLocale, useUI } from '@/i18n/client'
+import { localePath } from '@/i18n/config'
 
 export type WorkCard = {
   title: string
@@ -42,13 +45,15 @@ const HOLD = 0.17 // desktop: the coloured paragraph holds ~23vh (incl. the firs
 
 /**
  * Selected Work: the heading pins while vertical scroll drives the card track
- * sideways (RTL, so it travels right). The section is exactly as tall as the
+ * sideways (to the right in Hebrew, to the left in LTR languages). The section is exactly as tall as the
  * travel needs, so this is plain document scroll – no hijacking, and it runs
  * the same in both directions. The card nearest the centre grows, its
  * screenshot scrolls inside the frame, and the background takes its tone.
  * With reduced motion it becomes a native horizontal scroller.
  */
 export function WorkRail({ id, heading, cards, closing }: Props) {
+  const locale = useLocale()
+  const ui = useUI()
   const root = useRef<HTMLElement>(null)
   const track = useRef<HTMLDivElement>(null)
   const bar = useRef<HTMLSpanElement>(null)
@@ -67,6 +72,8 @@ export function WorkRail({ id, heading, cards, closing }: Props) {
     const before = section.previousElementSibling
     const prev = before instanceof HTMLElement && before.hasAttribute('data-lights-off') ? before : null
     const shots = items.map((c) => [...c.querySelectorAll<HTMLElement>('[data-shot]')])
+    // Which way the track moves: right in Hebrew, left in the left-to-right languages.
+    const way = getComputedStyle(rail).direction === 'rtl' ? 1 : -1
     let travel = 0
     let focus = 0
     let spacing = 1
@@ -83,7 +90,7 @@ export function WorkRail({ id, heading, cards, closing }: Props) {
       rail.style.transform = 'none'
       focus = centre(items[0])
       spacing = items.length > 1 ? Math.abs(focus - centre(items[1])) : window.innerWidth
-      travel = Math.max(0, focus - centre(items[items.length - 1]))
+      travel = Math.max(0, way * (focus - centre(items[items.length - 1])))
       // A little extra distance per pixel of travel keeps the movement unhurried.
       section.style.height = `${window.innerHeight + travel * (window.innerWidth < 768 ? 2 : 1.6)}px`
       update()
@@ -102,7 +109,7 @@ export function WorkRail({ id, heading, cards, closing }: Props) {
         return
       }
       const p = travel ? clamp(-r.top / Math.max(1, r.height - vh)) : 0
-      rail.style.transform = `translate3d(${(p * travel).toFixed(1)}px,0,0)`
+      rail.style.transform = `translate3d(${(way * p * travel).toFixed(1)}px,0,0)`
       bar.current!.style.transform = `scaleX(${p.toFixed(4)})`
 
       let best = 0
@@ -117,14 +124,14 @@ export function WorkRail({ id, heading, cards, closing }: Props) {
         card.style.transform = `scale(${(1 - 0.12 * clamp(d * 1.4)).toFixed(4)})`
         const shot = shots[i]
         // Screenshot scrolls top → bottom while its card is the active one. Desktop: as
-        // the card travels right (RTL) out of focus. Phones: across the whole active range –
+        // the card travels out of focus. Phones: across the whole active range –
         // from arrival (the first card from the very start) until the next card takes over –
         // so the tall mobile captures run through several sections of the site.
-        const c = b.left + b.width / 2
+        const c = way * (b.left + b.width / 2 - focus) // past the focus point, in the direction of travel
         const t =
           vw < 768
-            ? clamp((c - (i === 0 ? focus : focus - spacing * 0.35)) / (spacing * (i === 0 ? 0.65 : 1)))
-            : clamp((c - focus + (i === 0 ? 0 : vw * 0.1)) / (vw * (i === 0 ? 0.6 : 0.7)))
+            ? clamp((c + (i === 0 ? 0 : spacing * 0.35)) / (spacing * (i === 0 ? 0.65 : 1)))
+            : clamp((c + (i === 0 ? 0 : vw * 0.1)) / (vw * (i === 0 ? 0.6 : 0.7)))
         const y = `50% ${(t * 100).toFixed(1)}%`
         shot.forEach((img) => (img.style.objectPosition = y))
       })
@@ -159,7 +166,7 @@ export function WorkRail({ id, heading, cards, closing }: Props) {
     window.addEventListener('resize', layout)
     layout()
 
-    // "צפייה" cursor on devices with a real pointer.
+    // "View" cursor on devices with a real pointer.
     const dot = cursor.current!
     const fine = window.matchMedia('(hover: hover) and (pointer: fine)').matches
     const move = (e: PointerEvent) => {
@@ -216,7 +223,7 @@ export function WorkRail({ id, heading, cards, closing }: Props) {
           className="work-rail-track flex min-h-0 flex-1 items-center gap-[3vw] py-2.5 md:py-0 ps-[max(1rem,calc((100vw-80rem)/2+1.5rem))] pe-[30vw] will-change-transform md:gap-[4vw]"
         >
           {cards.map((c, i) => {
-            const action = 'לסיפור הפרויקט'
+            const action = ui.projectStory
             // Three separate areas – identity, the website itself, a line of context – so
             // nothing sits on top of the screenshot. Desktop moves the identity under the image.
             const body = (
@@ -260,7 +267,7 @@ export function WorkRail({ id, heading, cards, closing }: Props) {
                       src={c.mobile}
                       alt=""
                       loading="lazy"
-                      className="absolute top-[8%] left-[4%] hidden aspect-[9/19.5] w-[14%] rounded-[clamp(12px,2vw,28px)] border-[clamp(4px,0.5vw,7px)] border-ink object-cover object-top shadow-[0_30px_60px_-20px_rgb(0_0_0/0.7)] md:block"
+                      className="absolute top-[8%] end-[4%] hidden aspect-[9/19.5] w-[14%] rounded-[clamp(12px,2vw,28px)] border-[clamp(4px,0.5vw,7px)] border-ink object-cover object-top shadow-[0_30px_60px_-20px_rgb(0_0_0/0.7)] md:block"
                     />
                   )}
                 </div>
@@ -271,8 +278,8 @@ export function WorkRail({ id, heading, cards, closing }: Props) {
                     <div className="min-w-0 max-w-[60rem]">
                       <dl className="m-0 grid gap-1.5 text-[0.8125rem] leading-snug md:grid-cols-2 md:gap-8 md:text-[0.95rem] md:leading-relaxed">
                         {[
-                          ['הצורך', c.need],
-                          ['מה בנינו', c.answer],
+                          [ui.need, c.need],
+                          [ui.built, c.answer],
                         ].map(([term, text]) => (
                           <div key={term} className="min-w-0 max-md:line-clamp-2">
                             <dt className="inline font-display font-bold text-white md:mb-1 md:block md:text-xs md:tracking-[0.12em] md:text-white/55">
@@ -285,7 +292,7 @@ export function WorkRail({ id, heading, cards, closing }: Props) {
                       </dl>
                       {c.quote && (
                         <blockquote className="m-0 mt-3 line-clamp-2 text-sm text-white/70 italic max-md:hidden">
-                          ”{c.quote.text}“ <span className="not-italic text-white/50">· {c.quote.by}</span>
+                          {ui.openQuote}{c.quote.text}{ui.closeQuote} <span className="not-italic text-white/50">· {c.quote.by}</span>
                         </blockquote>
                       )}
                     </div>
@@ -296,7 +303,7 @@ export function WorkRail({ id, heading, cards, closing }: Props) {
                     </p>
                   )}
                   <span className="shrink-0 border-b border-white/60 pb-0.5 font-display text-sm font-bold text-white md:text-base">
-                    {action} ←
+                    {action} <Arrow />
                   </span>
                 </div>
               </>
@@ -305,7 +312,7 @@ export function WorkRail({ id, heading, cards, closing }: Props) {
             return c.href ? (
               <a
                 key={i}
-                href={c.href}
+                href={localePath(locale, c.href)}
                 data-view
                 aria-label={`${c.title} – ${action}`}
                 className={`${frame} md:cursor-none`}
@@ -328,10 +335,10 @@ export function WorkRail({ id, heading, cards, closing }: Props) {
                 </p>
                 {closing.href && closing.label && (
                   <a
-                    href={closing.href}
-                    className="mt-7 inline-flex border-b-2 border-white pb-1 font-display text-xl font-bold text-white no-underline"
+                    href={localePath(locale, closing.href)}
+                    className="mt-7 inline-flex gap-[0.3em] border-b-2 border-white pb-1 font-display text-xl font-bold text-white no-underline"
                   >
-                    {closing.label} ←
+                    {closing.label} <Arrow />
                   </a>
                 )}
               </div>
@@ -341,7 +348,7 @@ export function WorkRail({ id, heading, cards, closing }: Props) {
 
         <div className="container-site pb-10 md:pb-12">
           <div className="relative h-0.5 bg-white/15">
-            <span ref={bar} className="absolute inset-0 origin-right scale-x-0 bg-white" />
+            <span ref={bar} className="absolute inset-0 origin-right site-ltr:origin-left scale-x-0 bg-white" />
           </div>
         </div>
       </div>
@@ -351,7 +358,7 @@ export function WorkRail({ id, heading, cards, closing }: Props) {
         aria-hidden
         className="work-cursor pointer-events-none fixed top-0 left-0 z-40 -mt-13 -ml-13 grid size-26 place-items-center rounded-full bg-muted font-display text-base font-bold text-ink"
       >
-        צפייה
+        {ui.view}
       </div>
     </section>
   )

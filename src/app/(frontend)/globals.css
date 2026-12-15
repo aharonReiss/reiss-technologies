@@ -1,5 +1,8 @@
 @import 'tailwindcss';
 
+/* The site was drawn right to left; `site-ltr:` mirrors what has a direction in English and French. */
+@custom-variant site-ltr (html[dir='ltr'] &);
+
 @theme {
   --font-sans: var(--font-heebo), system-ui, sans-serif;
   --font-display: var(--font-rubik), var(--font-heebo), system-ui, sans-serif;
@@ -925,5 +928,35 @@ details.svc-row {
 @media (prefers-reduced-motion: reduce) {
   .bp-layer {
     transition: none;
+  }
+}
+
+/* ------------------------------------------------------- left-to-right languages
+ * English and French: every directional effect above, mirrored.
+ */
+html[dir='ltr'].js [data-reveal='start']:not([data-revealed]) {
+  transform: translateX(-48px);
+}
+html[dir='ltr'].js [data-reveal='end']:not([data-revealed]) {
+  transform: translateX(48px);
+}
+html[dir='ltr'] :is(.process-fill, .baseline-draw, .qr-bar) {
+  transform-origin: left;
+}
+html[dir='ltr'] .marker {
+  background-position: left;
+}
+html[dir='ltr'] .qr-open {
+  transform-origin: top left;
+}
+html[dir='ltr'] .qr-close {
+  transform-origin: bottom right;
+}
+html[dir='ltr'] .founder-name {
+  transform: translateX(calc((0.35 - var(--f, 1)) * 28%));
+}
+@media (prefers-reduced-motion: reduce) {
+  html[dir='ltr'].js [data-reveal]:not([data-revealed]) {
+    transform: none;
   }
 }

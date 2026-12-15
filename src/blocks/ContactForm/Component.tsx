@@ -5,6 +5,7 @@ import { Eyebrow, Highlight, Section } from '@/components/Section'
 import type { ContactFormBlock as ContactFormBlockProps } from '@/payload-types'
 import { getGlobal, getPayloadClient } from '@/utilities/payload'
 import { ContactFormClient } from './Form'
+import { getLocale, getUI } from '@/i18n/server'
 
 export async function ContactFormBlock({
   eyebrow,
@@ -22,7 +23,7 @@ export async function ContactFormBlock({
     getGlobal('site-settings', 0),
     serviceOptions
       ? payload.find({
-          collection: 'services',
+          locale: await getLocale(), collection: 'services',
           sort: '_order',
           limit: 20,
           depth: 0,
@@ -31,13 +32,14 @@ export async function ContactFormBlock({
         })
       : null,
   ])
+  const t = await getUI()
   const contact = settings.contact
   const dark = background === 'dark'
 
   const details = [
     contact?.phone && {
       icon: 'phone',
-      label: 'טלפון',
+      label: t.phone,
       value: contact.phone,
       href: `tel:${contact.phone.replace(/[^\d+]/g, '')}`,
       ltr: true,
@@ -45,16 +47,16 @@ export async function ContactFormBlock({
     contact?.whatsapp && {
       icon: 'whatsapp',
       label: 'WhatsApp',
-      value: 'שלחו הודעה',
+      value: t.sendMessage,
       href: `https://wa.me/${contact.whatsapp.replace(/\D/g, '')}`,
     },
     contact?.email && {
       icon: 'mail',
-      label: 'אימייל',
+      label: t.email,
       value: contact.email,
       href: `mailto:${contact.email}`,
     },
-    contact?.hours && { icon: 'clock', label: 'שעות פעילות', value: contact.hours },
+    contact?.hours && { icon: 'clock', label: t.hours, value: contact.hours },
   ].filter(Boolean) as { icon: string; label: string; value: string; href?: string; ltr?: boolean }[]
 
   return (
@@ -113,8 +115,8 @@ export async function ContactFormBlock({
           <Suspense>
             <ContactFormClient
               services={services?.docs.map((s) => s.title) ?? []}
-              submitLabel={submitLabel || 'שליחה'}
-              successMessage={successMessage || 'תודה! נחזור אליכם בהקדם.'}
+              submitLabel={submitLabel || t.send}
+              successMessage={successMessage || t.thanks}
               dark={dark}
             />
           </Suspense>

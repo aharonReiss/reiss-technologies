@@ -5,6 +5,7 @@ import { Media } from '@/components/Media'
 import { Section, SectionHeader } from '@/components/Section'
 import type { Testimonial, TestimonialsBlock as TestimonialsBlockProps } from '@/payload-types'
 import { getPayloadClient } from '@/utilities/payload'
+import { getLocale, getUI } from '@/i18n/server'
 
 export async function TestimonialsBlock({
   eyebrow,
@@ -20,7 +21,7 @@ export async function TestimonialsBlock({
   if (!selected?.length) {
     const payload = await getPayloadClient()
     const res = await payload.find({
-      collection: 'testimonials',
+      locale: await getLocale(), collection: 'testimonials',
       where: { placeholder: { not_equals: true } },
       sort: '_order',
       limit: 9,
@@ -30,6 +31,7 @@ export async function TestimonialsBlock({
   }
   if (testimonials.length === 0) return null
 
+  const ui = await getUI()
   const dark = background === 'dark'
 
   return (
@@ -44,7 +46,7 @@ export async function TestimonialsBlock({
             className={`flex flex-col rounded-card p-8 ${dark ? 'bg-ink-soft' : 'border border-line bg-white'}`}
           >
             <div className="mb-6">
-              <div className="flex gap-0.5 text-amber-400" aria-label={`דירוג ${t.rating ?? 5} מתוך 5`}>
+              <div className="flex gap-0.5 text-amber-400" aria-label={ui.rating(t.rating ?? 5)}>
                 {Array.from({ length: t.rating ?? 5 }).map((_, i) => (
                   <Icon key={i} name="star" className="size-4" />
                 ))}

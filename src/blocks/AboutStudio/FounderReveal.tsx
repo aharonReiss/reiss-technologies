@@ -39,7 +39,7 @@ export function FounderReveal({ eyebrow, headline, name, role, text, portrait }:
       <div className="container-site grid gap-y-7 pt-4 pb-16 md:grid-cols-12 md:grid-rows-[1fr_auto_auto_1fr] md:gap-x-10 md:gap-y-0 md:pt-0 md:pb-[14vh]">
         <header className="md:col-span-5 md:col-start-1 md:row-start-2">
           {eyebrow && (
-            <p dir="ltr" className="m-0 text-end font-display text-xs font-bold tracking-[0.22em] text-brand md:text-sm">
+            <p dir="ltr" className="m-0 text-end site-ltr:text-start font-display text-xs font-bold tracking-[0.22em] text-brand md:text-sm">
               {eyebrow}
             </p>
           )}

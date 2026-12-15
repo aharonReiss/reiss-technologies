@@ -1,16 +1,18 @@
-import Link from 'next/link'
+import { SiteLink as Link } from '@/i18n/client'
 import React from 'react'
 
 import { CMSLink } from '@/components/CMSLink'
 import { Icon } from '@/components/Icon'
 import { Logo } from '@/components/Logo'
 import { getGlobal } from '@/utilities/payload'
+import { getUI } from '@/i18n/server'
 
 export async function Footer() {
   const [footer, settings] = await Promise.all([
     getGlobal('footer', 1),
     getGlobal('site-settings', 1),
   ])
+  const t = await getUI()
   const siteName = settings.siteName ?? 'REISS DIGITAL'
   const contact = settings.contact
   const logo = typeof settings.logoLight === 'object' ? settings.logoLight : null
@@ -20,7 +22,7 @@ export async function Footer() {
     <footer className="bg-ink text-white/60">
       <div className="container-site grid gap-12 py-16 md:grid-cols-12 md:py-20">
         <div className="md:col-span-4">
-          <Link href="/" aria-label={`${siteName}, דף הבית`} className="inline-block">
+          <Link href="/" aria-label={`${siteName}, ${t.homePage}`} className="inline-block">
             <Logo logo={logo} siteName={siteName} inverted />
           </Link>
           {footer.about && <p className="mt-6 max-w-sm leading-relaxed">{footer.about}</p>}
@@ -60,7 +62,7 @@ export async function Footer() {
 
         <div className="md:col-span-2">
           <h3 className="mb-5 font-sans text-sm font-semibold tracking-wide text-white">
-            יצירת קשר
+            {t.getInTouch}
           </h3>
           <ul className="space-y-3">
             {contact?.phone && (

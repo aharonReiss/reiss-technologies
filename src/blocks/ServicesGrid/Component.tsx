@@ -4,6 +4,7 @@ import { ServiceCard } from '@/components/Cards'
 import { Section, SectionHeader } from '@/components/Section'
 import type { Service, ServicesGridBlock as ServicesGridBlockProps } from '@/payload-types'
 import { getPayloadClient } from '@/utilities/payload'
+import { getLocale } from '@/i18n/server'
 
 export async function ServicesGridBlock({
   eyebrow,
@@ -18,7 +19,7 @@ export async function ServicesGridBlock({
   if (services.length === 0) {
     const payload = await getPayloadClient()
     const res = await payload.find({
-      collection: 'services',
+      locale: await getLocale(), collection: 'services',
       sort: '_order',
       limit: 12,
       depth: 1,

@@ -3,6 +3,7 @@
 import React, { useEffect, useRef, useState } from 'react'
 
 import { cn } from '@/utilities/cn'
+import { useUI } from '@/i18n/client'
 
 type Props = {
   /** The full-page capture (next/image or a plain img), at its own proportions. */
@@ -21,6 +22,7 @@ type Props = {
  * trapped. It is a picture of the site, so nothing inside pretends to be clickable.
  */
 export function PhonePreview({ children, label, nextHref, className }: Props) {
+  const t = useUI()
   const screen = useRef<HTMLDivElement>(null)
   const bar = useRef<HTMLSpanElement>(null)
   const [moved, setMoved] = useState(false)
@@ -45,7 +47,7 @@ export function PhonePreview({ children, label, nextHref, className }: Props) {
           ref={screen}
           tabIndex={0}
           role="region"
-          aria-label={`${label}: גללו כדי לעבור על האתר במובייל`}
+          aria-label={t.phoneRegion(label)}
           className="phone-screen h-[min(66svh,680px)] w-[min(74vw,360px)] overflow-y-auto rounded-[2.1rem] bg-white outline-none focus-visible:ring-2 focus-visible:ring-brand focus-visible:ring-offset-4 focus-visible:ring-offset-ink md:aspect-[390/844] md:h-[min(76svh,780px)] md:w-auto"
         >
           {children}
@@ -66,14 +68,14 @@ export function PhonePreview({ children, label, nextHref, className }: Props) {
           <rect x="1" y="1" width="14" height="22" rx="7" />
           <line x1="8" y1="6" x2="8" y2="10" strokeLinecap="round" />
         </svg>
-        גללו בתוך המסך
+        {t.scrollInside}
       </figcaption>
       {nextHref && (
         <a
           href={nextHref}
           className="mt-3 inline-flex min-h-11 items-center gap-2 rounded-full px-4 text-sm font-semibold text-white/80 underline-offset-4 transition-colors hover:text-white hover:underline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand"
         >
-          להמשך הפרויקט
+          {t.continueProject}
           <svg aria-hidden viewBox="0 0 16 16" className="h-4 w-4" fill="none" stroke="currentColor" strokeWidth="1.8">
             <path d="M8 2v11M3.5 8.5 8 13l4.5-4.5" strokeLinecap="round" strokeLinejoin="round" />
           </svg>

@@ -1,4 +1,4 @@
-import Link from 'next/link'
+import { SiteLink as Link } from '@/i18n/client'
 import React from 'react'
 
 import { Icon } from '@/components/Icon'
@@ -8,6 +8,7 @@ import { cn } from '@/utilities/cn'
 import { formatPrice } from '@/utilities/format'
 import { getPayloadClient } from '@/utilities/payload'
 import { docPath } from '@/utilities/routes'
+import { getLocale, getUI } from '@/i18n/server'
 
 export async function PricingBlock({
   eyebrow,
@@ -24,7 +25,7 @@ export async function PricingBlock({
   if (services.length === 0) {
     const payload = await getPayloadClient()
     const res = await payload.find({
-      collection: 'services',
+      locale: await getLocale(), collection: 'services',
       sort: '_order',
       limit: 6,
       depth: 0,
@@ -33,6 +34,7 @@ export async function PricingBlock({
     services = res.docs
   }
 
+  const [locale, t] = await Promise.all([getLocale(), getUI()])
   const contactSlug = contactPage && typeof contactPage === 'object' ? contactPage.slug : 'contact'
   const quoteHref = (service: Service) =>
     `${docPath('pages', contactSlug)}?service=${encodeURIComponent(service.title)}#contact`
@@ -86,7 +88,7 @@ export async function PricingBlock({
 
               {niches && niches.length > 0 ? (
                 <div className="mt-5">
-                  <span className={cn('mb-2 block text-sm font-semibold', subtle)}>מתאים ל:</span>
+                  <span className={cn('mb-2 block text-sm font-semibold', subtle)}>{t.idealFor}</span>
                   <ul className="flex flex-wrap gap-1.5">
                     {niches.map((n) => (
                       <li
@@ -108,27 +110,27 @@ export async function PricingBlock({
               <div className="mt-7 mb-7 border-b border-current/10 pb-7">
                 {price ? (
                   <>
-                    <span className="block text-sm">החל מ־</span>
+                    <span className="block text-sm">{t.from}</span>
                     <span
                       className={cn(
                         'font-display text-5xl font-bold tracking-tight',
                         highlighted ? 'text-white' : 'text-ink',
                       )}
                     >
-                      {formatPrice(price)}
+                      {formatPrice(price, locale)}
                     </span>
                     {priceNote && <span className="ms-2 text-sm">{priceNote}</span>}
                   </>
                 ) : (
                   <>
-                    <span className="block text-sm">מחיר</span>
+                    <span className="block text-sm">{t.price}</span>
                     <span
                       className={cn(
                         'font-display text-3xl font-bold',
                         highlighted ? 'text-white' : 'text-ink',
                       )}
                     >
-                      הצעת מחיר מותאמת
+                      {t.customQuote}
                     </span>
                   </>
                 )}
@@ -136,7 +138,7 @@ export async function PricingBlock({
 
               {included && included.length > 0 && (
                 <ul className="mb-8 space-y-3">
-                  <li className={cn('text-sm font-semibold', subtle)}>מה כלול</li>
+                  <li className={cn('text-sm font-semibold', subtle)}>{t.included}</li>
                   {included.map((item) => (
                     <li key={item.id} className="flex items-start gap-3 text-[15px]">
                       <span
@@ -155,7 +157,7 @@ export async function PricingBlock({
 
               {process && process.length > 0 && (
                 <div className="mb-9 rounded-2xl bg-current/[0.04] p-5">
-                  <span className={cn('mb-3 block text-sm font-semibold', subtle)}>מה התהליך כולל</span>
+                  <span className={cn('mb-3 block text-sm font-semibold', subtle)}>{t.processIncludes}</span>
                   <ol className="space-y-2.5">
                     {process.map((step, i) => (
                       <li key={step.id} className="flex items-start gap-3 text-[14px] leading-snug">
@@ -180,7 +182,7 @@ export async function PricingBlock({
                   href={quoteHref(service)}
                   className={cn(highlighted ? 'btn-accent' : 'btn-primary', 'w-full')}
                 >
-                  {ctaLabel || 'לקבלת הצעה'}
+                  {ctaLabel || t.getQuote}
                 </Link>
                 <Link
                   href={docPath('services', service.slug)}
@@ -189,7 +191,7 @@ export async function PricingBlock({
                     highlighted ? 'text-white/80' : 'text-ink',
                   )}
                 >
-                  פרטים נוספים
+                  {t.moreDetails}
                 </Link>
               </div>
             </article>

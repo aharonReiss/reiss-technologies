@@ -1,6 +1,8 @@
 'use server'
 
 import { getPayloadClient } from '@/utilities/payload'
+import { defaultLocale, isLocale } from '@/i18n/config'
+import { ui } from '@/i18n/ui'
 
 export type LeadFormState = { status: 'idle' | 'success' | 'error'; message?: string }
 
@@ -8,6 +10,10 @@ const str = (v: FormDataEntryValue | null, max = 500) =>
   typeof v === 'string' ? v.trim().slice(0, max) : ''
 
 export async function submitLead(_prev: LeadFormState, formData: FormData): Promise<LeadFormState> {
+  // The visitor's language comes with the form: a Server Action has no page to read it from.
+  const locale = formData.get('locale')
+  const t = ui[isLocale(locale) ? locale : defaultLocale]
+
   // Honeypot: real users never fill this hidden field.
   if (str(formData.get('website'))) return { status: 'success' }
 
@@ -16,10 +22,10 @@ export async function submitLead(_prev: LeadFormState, formData: FormData): Prom
   const email = str(formData.get('email'), 200)
 
   if (!name || (!phone && !email)) {
-    return { status: 'error', message: 'נא למלא שם וטלפון או אימייל.' }
+    return { status: 'error', message: t.errorMissing }
   }
   if (email && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
-    return { status: 'error', message: 'כתובת האימייל לא תקינה.' }
+    return { status: 'error', message: t.errorEmail }
   }
 
   try {
@@ -44,6 +50,6 @@ export async function submitLead(_prev: LeadFormState, formData: FormData): Prom
     return { status: 'success' }
   } catch (err) {
     console.error('Lead submission failed', err)
-    return { status: 'error', message: 'משהו השתבש. נסו שוב או התקשרו אלינו.' }
+    return { status: 'error', message: t.errorServer }
   }
 }

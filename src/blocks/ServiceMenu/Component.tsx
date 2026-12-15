@@ -1,4 +1,4 @@
-import Link from 'next/link'
+import { SiteLink as Link } from '@/i18n/client'
 import React from 'react'
 
 import type { Page, Project, Service, ServiceMenuBlock as ServiceMenuBlockProps } from '@/payload-types'
@@ -8,12 +8,16 @@ import { getPayloadClient } from '@/utilities/payload'
 import { absoluteURL, docPath } from '@/utilities/routes'
 import { jsonLd, organizationRef } from '@/utilities/seo'
 import { KeepRowInView } from './KeepRowInView'
+import { Arrow } from '@/components/Arrow'
+import { getLocale, getUI } from '@/i18n/server'
+import { type Locale, localePath } from '@/i18n/config'
+import type { UI } from '@/i18n/ui'
 
 const pad = (n: number) => String(n).padStart(2, '0')
 
 /** "החל מ־3,500 ₪" only for a price the studio has approved and chosen to show. */
-const priceLabel = (s: Service) =>
-  s.pricing?.price && s.pricing.showPrice !== false ? `החל מ־${formatPrice(s.pricing.price)}` : 'מחיר בהתאם לפרויקט'
+const priceLabel = (s: Service, t: UI, locale: Locale) =>
+  s.pricing?.price && s.pricing.showPrice !== false ? `${t.from}${formatPrice(s.pricing.price, locale)}` : t.priceByProject
 
 /**
  * The services page opening: the H1, a short paragraph, then one editorial row per
@@ -25,9 +29,10 @@ export async function ServiceMenuBlock({ heading, intro, services: selected, not
   let services = (selected ?? []).filter((s): s is Service => typeof s === 'object')
   if (services.length === 0) {
     const payload = await getPayloadClient()
-    const res = await payload.find({ collection: 'services', sort: '_order', limit: 12, depth: 1, overrideAccess: false })
+    const res = await payload.find({ locale: await getLocale(), collection: 'services', sort: '_order', limit: 12, depth: 1, overrideAccess: false })
     services = res.docs
   }
+  const [locale, t] = await Promise.all([getLocale(), getUI()])
   const contactSlug = contactPage && typeof contactPage === 'object' ? (contactPage as Page).slug : 'contact'
   const contactHref = (type?: string | null) =>
     `${docPath('pages', contactSlug)}${type ? `?type=${encodeURIComponent(type)}` : ''}`
@@ -40,7 +45,7 @@ export async function ServiceMenuBlock({ heading, intro, services: selected, not
     '@type': 'Service',
     name: s.title.replace(/\.$/, ''),
     description: s.excerpt,
-    url: absoluteURL(docPath('services', s.slug)),
+    url: absoluteURL(localePath(locale, docPath('services', s.slug))),
     provider: organizationRef(),
     areaServed: { '@type': 'Country', name: 'Israel' },
     ...(s.pricing?.price && s.pricing.showPrice !== false
@@ -53,7 +58,7 @@ export async function ServiceMenuBlock({ heading, intro, services: selected, not
               minPrice: s.pricing.price,
               priceCurrency: 'ILS',
               // Stated only when the price note on the page says so ("לפני מע״מ").
-              ...(/לפני מע/.test(s.pricing.priceNote ?? '') ? { valueAddedTaxIncluded: false } : {}),
+              ...(/לפני מע|VAT|hors TVA|\bHT\b/.test(s.pricing.priceNote ?? '') ? { valueAddedTaxIncluded: false } : {}),
             },
           },
         }
@@ -104,7 +109,7 @@ export async function ServiceMenuBlock({ heading, intro, services: selected, not
                     {s.excerpt}
                   </p>
                   <p className="col-span-2 col-start-2 m-0 font-display text-base font-bold text-ink md:col-span-2 md:col-start-auto md:text-end md:text-lg">
-                    {priceLabel(s)}
+                    {priceLabel(s, t, locale)}
                     {s.pricing?.price && s.pricing.showPrice !== false && s.pricing.priceNote && (
                       <span className="block font-sans text-xs font-normal text-body">{s.pricing.priceNote}</span>
                     )}
@@ -122,7 +127,7 @@ export async function ServiceMenuBlock({ heading, intro, services: selected, not
                   <div className="md:col-span-6">
                     {caps.length > 0 && (
                       <>
-                      <p className="m-0 mb-3 text-sm text-body">יכול לכלול, לפי היקף הפרויקט:</p>
+                      <p className="m-0 mb-3 text-sm text-body">{t.mayInclude}</p>
                       <ul className="m-0 grid list-none gap-x-8 gap-y-2.5 p-0 sm:grid-cols-2">
                         {caps.slice(0, 4).map((c) => (
                           <li key={c.id} className="flex items-baseline gap-3 text-[0.95rem] leading-snug text-ink md:text-base">
@@ -138,15 +143,15 @@ export async function ServiceMenuBlock({ heading, intro, services: selected, not
                         href={contactHref(m?.contactType)}
                         className="inline-flex min-h-12 items-center gap-3 rounded-full bg-ink px-6 font-display text-base font-bold whitespace-nowrap text-white no-underline transition-colors hover:bg-brand focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-brand"
                       >
-                        {m?.ctaLabel || 'בואו נדבר'}
-                        <span aria-hidden>←</span>
+                        {m?.ctaLabel || t.letsTalk}
+                        <Arrow />
                       </Link>
                       {project?.slug && (
                         <Link
                           href={docPath('projects', project.slug)}
                           className="text-[0.95rem] font-semibold text-ink underline decoration-ink/30 underline-offset-4 hover:text-brand hover:decoration-brand"
                         >
-                          לדוגמה: {project.title.split(/[,،]/)[0].trim()}
+                          {t.example} {project.title.split(/[,،]/)[0].trim()}
                         </Link>
                       )}
                     </div>
@@ -167,7 +172,8 @@ export async function ServiceMenuBlock({ heading, intro, services: selected, not
                 className="font-semibold whitespace-nowrap text-ink underline decoration-ink/30 underline-offset-4 hover:text-brand hover:decoration-brand"
               >
                 {proof!.label}
-                <span aria-hidden> ←</span>
+                {' '}
+                <Arrow />
               </Link>
             </p>
           )}

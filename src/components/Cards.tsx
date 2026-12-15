@@ -1,13 +1,15 @@
-import Link from 'next/link'
+import { SiteLink as Link } from '@/i18n/client'
 import React from 'react'
 
 import { Icon } from '@/components/Icon'
 import { Media } from '@/components/Media'
 import type { Category, Post, Project, Service } from '@/payload-types'
-import { formatPrice } from '@/utilities/format'
+import { formatDate, formatPrice } from '@/utilities/format'
 import { docPath } from '@/utilities/routes'
+import { getLocale, getUI } from '@/i18n/server'
 
-export function ServiceCard({ service, index }: { service: Service; index: number }) {
+export async function ServiceCard({ service, index }: { service: Service; index: number }) {
+  const [locale, t] = await Promise.all([getLocale(), getUI()])
   return (
     <Link
       href={docPath('services', service.slug)}
@@ -26,20 +28,20 @@ export function ServiceCard({ service, index }: { service: Service; index: numbe
       <span className="mt-auto mb-5 text-sm">
         {service.pricing?.price ? (
           <>
-            החל מ־
+            {t.from}
             <span className="font-display text-lg font-bold text-ink">
-              {formatPrice(service.pricing.price)}
+              {formatPrice(service.pricing.price, locale)}
             </span>
           </>
         ) : (
-          <span className="font-semibold text-ink">הצעת מחיר מותאמת</span>
+          <span className="font-semibold text-ink">{t.customQuote}</span>
         )}
       </span>
       <span className="inline-flex items-center gap-2 font-semibold text-ink">
-        לפרטים
+        {t.details}
         <Icon
           name="arrow"
-          className="size-5 transition group-hover:-translate-x-1 group-hover:text-brand"
+          className="size-5 transition group-hover:-translate-x-1 site-ltr:group-hover:translate-x-1 group-hover:text-brand"
         />
       </span>
     </Link>
@@ -87,9 +89,8 @@ export function ProjectCard({ project, large }: { project: Project; large?: bool
   )
 }
 
-const dateFormat = new Intl.DateTimeFormat('he-IL', { dateStyle: 'long' })
-
-export function PostCard({ post }: { post: Post }) {
+export async function PostCard({ post }: { post: Post }) {
+  const locale = await getLocale()
   const category = (post.categories ?? []).find((c): c is Category => typeof c === 'object')
   return (
     <Link href={docPath('posts', post.slug)} className="group flex h-full flex-col">
@@ -104,7 +105,7 @@ export function PostCard({ post }: { post: Post }) {
       <div className="mb-3 flex items-center gap-3 text-sm">
         {category && <span className="font-semibold text-brand">{category.title}</span>}
         {post.publishedAt && (
-          <time dateTime={post.publishedAt}>{dateFormat.format(new Date(post.publishedAt))}</time>
+          <time dateTime={post.publishedAt}>{formatDate(post.publishedAt, locale)}</time>
         )}
       </div>
       <h3 className="mb-2 text-xl leading-snug font-bold transition group-hover:text-brand">

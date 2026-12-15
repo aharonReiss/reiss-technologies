@@ -7,6 +7,8 @@ import { Eyebrow, Highlight, RiseWords } from '@/components/Section'
 import { Signature } from '@/components/Signature'
 import type { HeroBlock as HeroBlockProps } from '@/payload-types'
 import { cn } from '@/utilities/cn'
+import { Arrow } from '@/components/Arrow'
+import { getUI } from '@/i18n/server'
 
 export function HeroBlock(props: HeroBlockProps) {
   if (props.variant === 'personal') return <PersonalHero {...props} />
@@ -210,6 +212,10 @@ function CenteredHero({
   const strong = comma >= 0 ? before.slice(comma + 1).trim() : before
   const tail = at >= 0 ? plain.slice(at + word!.length).trim().replace(/\.$/, '') : ''
 
+  // Latin letters are wider and words longer: the display size shrinks so the word fits `ems` of width.
+  const latin = /[a-z]/i.test(word ?? '')
+  const fit = (ems: number) => (latin ? Math.min(1, ems / (0.62 * word!.length + 0.3)).toFixed(3) : 1)
+
   const primary = links?.[0]
   const secondary = links?.[1]
 
@@ -238,17 +244,18 @@ function CenteredHero({
             </span>
           )}
           <span
-            className="rise-in relative top-[4.6vw] mt-1 block font-display text-[clamp(1.6rem,4.4vw,4rem)] leading-[1.1] font-extrabold tracking-tight text-white md:top-0"
+            className="rise-in relative top-[4.6vw] site-ltr:top-0 mt-1 block font-display text-[clamp(1.6rem,4.4vw,4rem)] leading-[1.1] font-extrabold tracking-tight text-white md:top-0"
             style={fast(T.strong)}
           >
             {at >= 0 ? strong : plain}
           </span>
 
           {at >= 0 && (
-            <span className="mt-2 flex flex-wrap items-baseline gap-x-[0.18em] md:mt-0">
+            <span className="mt-2 flex flex-wrap items-baseline gap-x-[0.18em] md:mt-0 site-ltr:mt-4">
               <span
                 aria-hidden
-                className="type-display text-[40vw] whitespace-nowrap text-white md:text-[min(25vw,23rem,36svh)]"
+                className="type-display text-[calc(40vw*var(--fit))] whitespace-nowrap text-white md:text-[calc(min(25vw,23rem,36svh)*var(--fit-md))]"
+                style={{ '--fit': fit(2.1), '--fit-md': fit(3.4) } as React.CSSProperties}
               >
                 {Array.from(word!).map((ch, i) => (
                   <span
@@ -259,6 +266,12 @@ function CenteredHero({
                     {ch}
                   </span>
                 ))}
+                {/* The word ends the sentence: the full stop follows it directly. */}
+                {!tail && (
+                  <span className="dot-land text-brand" style={{ '--base': `${T.dot}ms` } as React.CSSProperties}>
+                    .
+                  </span>
+                )}
               </span>
               {/* Screen readers get the word once, as plain text */}
               <span className="sr-only">{word}</span>
@@ -303,7 +316,7 @@ function CenteredHero({
                   appearance="none"
                   className="border-b-2 border-brand pb-1 font-display text-lg font-bold text-white transition hover:border-white md:order-1 md:text-xl"
                 >
-                  {secondary.link.label} ←
+                  {secondary.link.label} <Arrow />
                 </CMSLink>
               )}
               {/* Any further links read as more of the same: quiet ways into the site. */}
@@ -314,7 +327,7 @@ function CenteredHero({
                   appearance="none"
                   className="border-b-2 border-white/25 pb-1 font-display text-lg font-bold text-white/85 transition hover:border-brand hover:text-white md:order-1 md:text-xl"
                 >
-                  {link.label} ←
+                  {link.label} <Arrow />
                 </CMSLink>
               ))}
               <span
@@ -332,7 +345,8 @@ function CenteredHero({
   )
 }
 
-function HomeHero({ eyebrow, heading, subheading, links, image, highlights }: HeroBlockProps) {
+async function HomeHero({ eyebrow, heading, subheading, links, image, highlights }: HeroBlockProps) {
+  const t = await getUI()
   return (
     <section className="relative overflow-hidden pt-36 pb-20 md:pt-44 md:pb-28">
       {/* Decorative grid + glow */}
@@ -395,7 +409,7 @@ function HomeHero({ eyebrow, heading, subheading, links, image, highlights }: He
                   <Icon key={i} name="star" className="size-4" />
                 ))}
               </div>
-              <p className="mt-2 text-sm text-white/70">לקוחות מרוצים ממליצים</p>
+              <p className="mt-2 text-sm text-white/70">{t.happyClients}</p>
             </div>
           </div>
         )}

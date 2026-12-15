@@ -1,4 +1,4 @@
-import Link from 'next/link'
+import { SiteAnchor, SiteLink as Link } from '@/i18n/client'
 import React from 'react'
 
 import type { LinkAppearance } from '@/fields/link'
@@ -52,13 +52,13 @@ export function CMSLink({ link, className, children, appearance }: Props) {
 
   if (external || link.newTab) {
     return (
-      <a
+      <SiteAnchor
         href={href}
         className={classes}
         {...(link.newTab ? { target: '_blank', rel: 'noopener noreferrer' } : {})}
       >
         {content}
-      </a>
+      </SiteAnchor>
     )
   }
 

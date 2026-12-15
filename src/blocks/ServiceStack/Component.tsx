@@ -1,10 +1,12 @@
-import Link from 'next/link'
+import { SiteLink as Link } from '@/i18n/client'
 import React from 'react'
 
 import { resolveHref } from '@/components/CMSLink'
 import type { ServiceStackBlock as ServiceStackBlockProps } from '@/payload-types'
 import { cn } from '@/utilities/cn'
 import { StackMotion } from './StackMotion'
+import { Arrow } from '@/components/Arrow'
+import { getUI } from '@/i18n/server'
 
 /** Card palettes, all within the approved navy / white / electric blue. */
 const themes = {
@@ -25,8 +27,9 @@ const pad = (n: number) => String(n).padStart(2, '0')
  * the last margin from collapsing) and then leaves upwards as one. Pinning is CSS sticky (scroll-synced
  * both ways); StackMotion only recedes the covered cards.
  */
-export function ServiceStackBlock({ heading, cards, anchor }: ServiceStackBlockProps) {
+export async function ServiceStackBlock({ heading, cards, anchor }: ServiceStackBlockProps) {
   if (!cards?.length) return null
+  const ui = await getUI()
   const n = cards.length
   const title = heading.replace(/\.$/, '')
 
@@ -94,10 +97,8 @@ export function ServiceStackBlock({ heading, cards, anchor }: ServiceStackBlockP
                           href={href}
                           className="group mt-1.5 inline-flex min-h-11 items-center gap-2 font-display text-[0.95rem] font-bold underline-offset-[6px] hover:underline focus-visible:rounded focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand md:mt-3 md:text-base"
                         >
-                          {c.link?.label || 'לפרטים'}
-                          <span aria-hidden className="transition-transform duration-300 group-hover:-translate-x-1 motion-reduce:transition-none">
-                            ←
-                          </span>
+                          {c.link?.label || ui.details}
+                          <Arrow className="transition-transform duration-300 group-hover:-translate-x-1 site-ltr:group-hover:translate-x-1 motion-reduce:transition-none" />
                         </Link>
                       )}
                     </div>

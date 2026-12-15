@@ -1,6 +1,6 @@
 'use client'
 
-import Link from 'next/link'
+import { SiteLink as Link, useLocale, useUI } from '@/i18n/client'
 import React, { useEffect, useRef, useState } from 'react'
 
 export type Quote = {
@@ -21,6 +21,8 @@ const pad = (n: number) => String(n).padStart(2, '0')
  * quote; hovering or focusing pauses that animation, and choosing one stops it.
  */
 export function QuoteRotator({ label, items, anchor }: { label?: string | null; items: Quote[]; anchor?: string | null }) {
+  const t = useUI()
+  const he = useLocale() === 'he'
   const [i, setI] = useState(0)
   const [hold, setHold] = useState(false)
   const [stopped, setStopped] = useState(false)
@@ -58,7 +60,7 @@ export function QuoteRotator({ label, items, anchor }: { label?: string | null; 
       ref={ref}
       id={anchor || undefined}
       aria-roledescription="carousel"
-      aria-label={label?.replace(/\.$/, '') || 'המלצות'}
+      aria-label={label?.replace(/\.$/, '') || t.testimonials}
       className="qr bg-muted text-ink"
       onMouseEnter={() => setHold(true)}
       onMouseLeave={() => setHold(false)}
@@ -71,7 +73,7 @@ export function QuoteRotator({ label, items, anchor }: { label?: string | null; 
         <div className="relative mt-6 md:mt-8 md:max-w-[min(62rem,84%)]">
           {/* Graphic marks: the opening one above the start of the quote, the closing one below its far edge. */}
           <span key={`o${changes}`} aria-hidden className="qr-mark qr-open" data-pulse={changes > 0 ? '' : undefined}>
-            ”
+            {he ? '”' : '“'}
           </span>
 
           <div className="grid py-[3.4rem] md:py-[6rem]">
@@ -82,7 +84,7 @@ export function QuoteRotator({ label, items, anchor }: { label?: string | null; 
                 data-active={k === i ? '' : undefined}
                 role="group"
                 aria-roledescription="slide"
-                aria-label={`${k + 1} מתוך ${n}`}
+                aria-label={t.nOfTotal(k + 1, n)}
                 className="qr-item m-0 [grid-area:1/1]"
               >
                 <blockquote className="m-0">
@@ -110,7 +112,7 @@ export function QuoteRotator({ label, items, anchor }: { label?: string | null; 
                   )}
                   {q.placeholder && (
                     <span className="mt-2 block text-xs font-semibold text-brand">
-                      המלצה זמנית, תוחלף בהמלצה אמיתית של לקוח
+                      {t.temporaryQuote}
                     </span>
                   )}
                 </figcaption>
@@ -119,7 +121,7 @@ export function QuoteRotator({ label, items, anchor }: { label?: string | null; 
           </div>
 
           <span key={`c${changes}`} aria-hidden className="qr-mark qr-close" data-pulse={changes > 0 ? '' : undefined}>
-            “
+            {he ? '“' : '”'}
           </span>
         </div>
 
@@ -134,7 +136,7 @@ export function QuoteRotator({ label, items, anchor }: { label?: string | null; 
                   key={q.id}
                   type="button"
                   onClick={() => choose(k)}
-                  aria-label={`המלצה ${k + 1} מתוך ${n}`}
+                  aria-label={t.testimonialOf(k + 1, n)}
                   aria-current={k === i ? 'true' : undefined}
                   className="group flex h-11 w-12 cursor-pointer items-center outline-none md:w-16"
                 >

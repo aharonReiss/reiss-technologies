@@ -1,5 +1,7 @@
 import React from 'react'
 
+import { cn } from '@/utilities/cn'
+
 /** Stroke icons (24px grid). Service icons match the `icon` select in Services. */
 const paths: Record<string, React.ReactNode> = {
   code: <path d="m8 7-5 5 5 5M16 7l5 5-5 5M14 4l-4 16" />,
@@ -148,7 +150,8 @@ export function Icon({ name, className = 'size-6', strokeWidth = 1.8 }: Props) {
       strokeWidth={strokeWidth}
       strokeLinecap="round"
       strokeLinejoin="round"
-      className={className}
+      // Arrows point onward, whichever way the language reads.
+      className={cn(className, name.startsWith('arrow') && 'site-ltr:-scale-x-100')}
       aria-hidden
     >
       {paths[name] ?? paths.code}

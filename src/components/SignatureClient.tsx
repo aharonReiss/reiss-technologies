@@ -6,6 +6,7 @@ import { Media } from '@/components/Media'
 import type { Media as MediaDoc } from '@/payload-types'
 import { cn } from '@/utilities/cn'
 import type { SignatureStrokes } from '@/utilities/signatureStrokes'
+import { useUI } from '@/i18n/client'
 
 type Props = {
   strokes?: SignatureStrokes | null
@@ -43,6 +44,7 @@ const hiddenClip = { rtl: 'inset(0 0 0 100%)', down: 'inset(0 0 100% 0)' }
 const shownClip = 'inset(0 0 0 0)'
 
 export function SignatureClient({ strokes, image, text, className, startDelayMs = 0 }: Props) {
+  const t = useUI()
   // The observer watches the unclipped outer span: Chromium measures a fully
   // clip-path'd target as zero-area, so observing a clipped element never fires.
   const { ref, visible } = useInView<HTMLSpanElement>()
@@ -52,7 +54,7 @@ export function SignatureClient({ strokes, image, text, className, startDelayMs 
       <span
         ref={ref}
         role="img"
-        aria-label={image?.alt || text || 'חתימה'}
+        aria-label={image?.alt || text || t.signature}
         className={cn('relative inline-block', className)}
         style={{ aspectRatio: strokes.aspectRatio }}
       >

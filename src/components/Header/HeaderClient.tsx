@@ -1,7 +1,6 @@
 'use client'
 
-import Link from 'next/link'
-import { usePathname } from 'next/navigation'
+import { SiteLink as Link, useSitePath, useUI } from '@/i18n/client'
 import React, { useEffect, useState } from 'react'
 
 import { CMSLink, resolveHref } from '@/components/CMSLink'
@@ -9,6 +8,7 @@ import { Icon } from '@/components/Icon'
 import { Logo } from '@/components/Logo'
 import type { Header, Media } from '@/payload-types'
 import { cn } from '@/utilities/cn'
+import { LanguageSwitcher } from '@/components/LanguageSwitcher'
 
 type Props = {
   navItems: NonNullable<Header['navItems']>
@@ -19,7 +19,8 @@ type Props = {
 }
 
 export function HeaderClient({ navItems, cta, siteName, logo, phone }: Props) {
-  const pathname = usePathname()
+  const pathname = useSitePath()
+  const t = useUI()
   const [open, setOpen] = useState(false)
   const [scrolled, setScrolled] = useState(false)
   // Slides away while reading downwards, returns as soon as the visitor scrolls up.
@@ -60,11 +61,11 @@ export function HeaderClient({ navItems, cta, siteName, logo, phone }: Props) {
       )}
     >
       <div className="container-site flex h-[72px] items-center justify-between gap-6">
-        <Link href="/" aria-label={`${siteName}, דף הבית`} className="shrink-0">
+        <Link href="/" aria-label={`${siteName}, ${t.homePage}`} className="shrink-0">
           <Logo logo={logo} siteName={siteName} inverted />
         </Link>
 
-        <nav aria-label="ניווט ראשי" className="hidden lg:block">
+        <nav aria-label={t.mainNav} className="hidden lg:block">
           <ul className="flex items-center gap-1">
             {navItems.map((item) => {
               const href = resolveHref(item.link)
@@ -104,6 +105,7 @@ export function HeaderClient({ navItems, cta, siteName, logo, phone }: Props) {
         </nav>
 
         <div className="flex items-center gap-3">
+          <LanguageSwitcher className="hidden lg:block" />
           {phone && (
             <a
               href={`tel:${phone.replace(/[^\d+]/g, '')}`}
@@ -121,7 +123,7 @@ export function HeaderClient({ navItems, cta, siteName, logo, phone }: Props) {
             onClick={() => setOpen((v) => !v)}
             aria-expanded={open}
             aria-controls="mobile-menu"
-            aria-label={open ? 'סגירת תפריט' : 'פתיחת תפריט'}
+            aria-label={open ? t.closeMenu : t.openMenu}
             className="grid size-11 place-items-center rounded-full border border-white/15 bg-white/5 text-white lg:hidden"
           >
             <Icon name={open ? 'close' : 'menu'} />
@@ -134,7 +136,7 @@ export function HeaderClient({ navItems, cta, siteName, logo, phone }: Props) {
         hidden={!open}
         className="h-[calc(100dvh-72px)] overflow-y-auto border-t border-white/10 bg-ink lg:hidden"
       >
-        <nav aria-label="ניווט ראשי" className="container-site py-6">
+        <nav aria-label={t.mainNav} className="container-site py-6">
           <ul className="divide-y divide-white/10">
             {navItems.map((item) => (
               <li key={item.id} className="py-1">
@@ -161,6 +163,7 @@ export function HeaderClient({ navItems, cta, siteName, logo, phone }: Props) {
           </ul>
           {cta && <CMSLink link={cta} appearance="none" className="btn-accent mt-8 w-full" />}
         </nav>
+        <LanguageSwitcher full className="container-site pb-8 [&_ul]:justify-center" />
       </div>
     </header>
   )

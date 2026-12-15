@@ -11,8 +11,11 @@ import { SiteScripts } from '@/components/SiteScripts'
 import { WhatsAppButton } from '@/components/WhatsAppButton'
 import { getGlobal } from '@/utilities/payload'
 import { getServerURL } from '@/utilities/routes'
-import './globals.css'
-import { BOOT } from './boot'
+import '../globals.css'
+import { BOOT } from '../boot'
+import { getLocale, getUI } from '@/i18n/server'
+import { LocaleProvider } from '@/i18n/client'
+import { localeMeta, locales } from '@/i18n/config'
 
 const heebo = Heebo({ subsets: ['hebrew', 'latin'], variable: '--font-heebo', display: 'swap' })
 const rubik = Rubik({
@@ -47,7 +50,10 @@ export async function generateMetadata(): Promise<Metadata> {
 
 export const viewport: Viewport = { themeColor: '#0d1020' }
 
+export const generateStaticParams = () => locales.map((lang) => ({ lang }))
+
 export default async function RootLayout({ children }: { children: React.ReactNode }) {
+  const [locale, t] = await Promise.all([getLocale(), getUI()])
   // Which analytics the one ID field loads, so events go the right way (src/utilities/track.ts).
   const id = (await getGlobal('site-settings', 0)).integrations?.ga4Id?.trim() ?? ''
   const analytics = /^GTM-[A-Z0-9]+$/i.test(id) ? 'gtm' : /^G-[A-Z0-9]+$/i.test(id) ? 'ga' : undefined
@@ -55,8 +61,8 @@ export default async function RootLayout({ children }: { children: React.ReactNo
   return (
     // suppressHydrationWarning: the inline script adds the "js" class before React hydrates.
     <html
-      lang="he"
-      dir="rtl"
+      lang={locale}
+      dir={localeMeta[locale].dir}
       className={`${heebo.variable} ${rubik.variable} ${signature.variable}`}
       data-analytics={analytics}
       suppressHydrationWarning
@@ -67,11 +73,12 @@ export default async function RootLayout({ children }: { children: React.ReactNo
         <script dangerouslySetInnerHTML={{ __html: BOOT }} />
       </head>
       <body>
+        <LocaleProvider locale={locale}>
         <a
           href="#main"
           className="sr-only z-[60] rounded-full bg-ink px-5 py-3 text-white focus:not-sr-only focus:fixed focus:start-4 focus:top-4"
         >
-          דילוג לתוכן
+          {t.skipToContent}
         </a>
         <Header />
         <main id="main">{children}</main>
@@ -81,6 +88,7 @@ export default async function RootLayout({ children }: { children: React.ReactNo
         <ScrollProgress />
         <SiteScripts />
         <LeadTracking />
+        </LocaleProvider>
       </body>
     </html>
   )

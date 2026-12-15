@@ -4,6 +4,7 @@ import { CMSLink } from '@/components/CMSLink'
 import { Highlight } from '@/components/Section'
 import type { CTABlock as CTABlockProps } from '@/payload-types'
 import { cn } from '@/utilities/cn'
+import { Arrow } from '@/components/Arrow'
 
 export function CTABlock({ heading, text, links, background, anchor }: CTABlockProps) {
   if (background === 'brand') {
@@ -17,7 +18,7 @@ export function CTABlock({ heading, text, links, background, anchor }: CTABlockP
             {title.split(' ').map((w, i, all) => (
               <React.Fragment key={i}>
                 {/* Each word rises out of its own mask; the navy full stop rides on the last. */}
-                <span className="inline-block overflow-hidden pb-[0.08em] align-bottom">
+                <span className="inline-block overflow-hidden pb-[0.08em] site-ltr:-mb-[0.14em] site-ltr:pb-[0.22em] align-bottom">
                   <span data-reveal="mask" suppressHydrationWarning style={{ '--i': i } as React.CSSProperties} className="inline-block">
                     {w}
                     {/* A question or exclamation keeps its own mark instead. */}
@@ -42,7 +43,7 @@ export function CTABlock({ heading, text, links, background, anchor }: CTABlockP
                   className="inline-flex min-h-14 items-center justify-center gap-3 rounded-full bg-white px-7 font-display text-[1.0625rem] font-bold whitespace-nowrap text-ink max-[380px]:w-full sm:px-8 sm:text-lg no-underline transition-colors hover:bg-ink hover:text-white focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-white"
                 >
                   {primary.label}
-                  <span aria-hidden>←</span>
+                  <Arrow />
                 </CMSLink>
               </div>
             )}

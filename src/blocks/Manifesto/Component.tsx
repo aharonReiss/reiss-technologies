@@ -6,6 +6,7 @@ import { cn } from '@/utilities/cn'
 import { ColorReveal } from './ColorReveal'
 import { FitLines } from './FitLines'
 import { FounderPortrait } from './FounderPortrait'
+import { Arrow } from '@/components/Arrow'
 
 /**
  * The section right after the hero: one reassurance in two lines (the last, in
@@ -41,7 +42,7 @@ export function ManifestoBlock({
             {heads.map((line, i) => {
               const last = i === heads.length - 1 && heads.length > 1
               return (
-                <span key={i} className="block overflow-hidden pb-[0.08em]">
+                <span key={i} className="block overflow-hidden pb-[0.08em] site-ltr:-mb-[0.14em] site-ltr:pb-[0.22em]">
                   <span
                     data-reveal="mask"
                     suppressHydrationWarning
@@ -64,7 +65,7 @@ export function ManifestoBlock({
         {items.length > 0 && (
           <FitLines className="m-0 mt-12 !text-ink md:[container-type:inline-size]">
             {items.map((text, i) => (
-              <span key={i} className="block overflow-hidden pb-[0.08em]">
+              <span key={i} className="block overflow-hidden pb-[0.08em] site-ltr:-mb-[0.14em] site-ltr:pb-[0.22em]">
                 <span
                   data-reveal="mask"
                   suppressHydrationWarning
@@ -153,12 +154,7 @@ export function ManifestoBlock({
                           <span className="flex-1 font-display text-[1.7rem] leading-[1.1] font-extrabold tracking-[-0.025em] md:text-[clamp(1.9rem,2.5vw,2.6rem)]">
                             {link?.label}
                           </span>
-                          <span
-                            aria-hidden
-                            className="text-xl transition-transform duration-300 group-hover:-translate-x-2 md:text-2xl"
-                          >
-                            ←
-                          </span>
+                          <Arrow className="text-xl transition-transform duration-300 group-hover:-translate-x-2 site-ltr:group-hover:translate-x-2 md:text-2xl" />
                         </CMSLink>
                       </li>
                     ))}

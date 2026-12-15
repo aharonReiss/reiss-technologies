@@ -118,7 +118,7 @@ export interface Config {
   db: {
     defaultIDType: number;
   };
-  fallbackLocale: null;
+  fallbackLocale: ('false' | 'none' | 'null') | false | null | ('he' | 'en' | 'fr') | ('he' | 'en' | 'fr')[];
   globals: {
     header: Header;
     footer: Footer;
@@ -131,7 +131,7 @@ export interface Config {
     'site-settings': SiteSettingsSelect<false> | SiteSettingsSelect<true>;
     questionnaire: QuestionnaireSelect<false> | QuestionnaireSelect<true>;
   };
-  locale: null;
+  locale: 'he' | 'en' | 'fr';
   widgets: {
     collections: CollectionsWidget;
   };

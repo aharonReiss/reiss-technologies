@@ -4,6 +4,7 @@ import { Media } from '@/components/Media'
 import { Section } from '@/components/Section'
 import type { Client, LogoCloudBlock as LogoCloudBlockProps } from '@/payload-types'
 import { getPayloadClient } from '@/utilities/payload'
+import { getLocale } from '@/i18n/server'
 
 export async function LogoCloudBlock({
   heading,
@@ -15,7 +16,7 @@ export async function LogoCloudBlock({
 
   if (clients.length === 0) {
     const payload = await getPayloadClient()
-    const res = await payload.find({ collection: 'clients', sort: '_order', limit: 30, depth: 1 })
+    const res = await payload.find({ locale: await getLocale(), collection: 'clients', sort: '_order', limit: 30, depth: 1 })
     clients = res.docs
   }
   if (clients.length === 0) return null

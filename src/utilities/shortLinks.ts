@@ -5,6 +5,9 @@
 
 /** Top-level paths the site already owns. A short link may never take one. */
 export const RESERVED_SLUGS = new Set([
+  'he',
+  'en',
+  'fr',
   'admin',
   'admin-pwa',
   'api',

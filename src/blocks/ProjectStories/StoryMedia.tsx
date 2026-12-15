@@ -3,6 +3,7 @@
 import React, { useEffect, useRef, useState } from 'react'
 
 import type { Media } from '@/payload-types'
+import { useUI } from '@/i18n/client'
 
 type Props = { media: Media; poster?: Media | null; size: 'card' | 'large'; label?: string | null }
 
@@ -16,6 +17,7 @@ const src = (m: Media, size: 'card' | 'large') => relative(m.sizes?.[size]?.url 
  * pause button. The poster holds the frame's size, so nothing shifts on load.
  */
 export function StoryMedia({ media, poster, size, label }: Props) {
+  const t = useUI()
   const video = media.mimeType?.startsWith('video/')
   const ref = useRef<HTMLVideoElement>(null)
   const [paused, setPaused] = useState(false)
@@ -73,7 +75,7 @@ export function StoryMedia({ media, poster, size, label }: Props) {
       <button
         type="button"
         onClick={toggle}
-        aria-label={`${paused ? 'הפעלת' : 'השהיית'} ההדגמה${label ? ` של ${label}` : ''}`}
+        aria-label={paused ? t.playDemo(label ?? '') : t.pauseDemo(label ?? '')}
         className="absolute bottom-2 left-2 grid size-9 cursor-pointer place-items-center rounded-full bg-ink/70 text-white backdrop-blur transition-colors hover:bg-brand focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand"
       >
         {paused ? (

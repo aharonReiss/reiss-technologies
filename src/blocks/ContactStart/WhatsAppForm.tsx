@@ -5,6 +5,9 @@ import React, { useEffect, useId, useRef, useState } from 'react'
 import { Icon } from '@/components/Icon'
 import { cn } from '@/utilities/cn'
 import { track } from '@/utilities/track'
+import { Arrow } from '@/components/Arrow'
+import { useUI } from '@/i18n/client'
+import type { UI } from '@/i18n/ui'
 
 type Props = {
   /** Digits only, international format; null when Site Settings has none. */
@@ -21,9 +24,9 @@ const STORE = 'reiss-contact-draft'
 
 /** Israeli and international numbers: spaces, hyphens, dots and brackets are fine. */
 const phoneOk = (v: string) => /^\+?\d{9,15}$/.test(v.replace(/[\s\-().]/g, ''))
-const errorsOf = (v: Values) => ({
-  name: v.name.trim() ? '' : 'נשמח לדעת איך קוראים לכם.',
-  phone: !v.phone.trim() ? 'נשמח למספר טלפון כדי שנוכל לחזור אליכם.' : phoneOk(v.phone) ? '' : 'נראה שמספר הטלפון לא תקין.',
+const errorsOf = (v: Values, t: UI['wa']) => ({
+  name: v.name.trim() ? '' : t.nameError,
+  phone: !v.phone.trim() ? t.phoneMissing : phoneOk(v.phone) ? '' : t.phoneInvalid,
 })
 const waUrl = (number: string, text: string) => `https://wa.me/${number}?text=${encodeURIComponent(text)}`
 
@@ -34,6 +37,7 @@ const waUrl = (number: string, text: string) => `https://wa.me/${number}?text=${
  * draft survives a trip to WhatsApp and back (sessionStorage, per tab).
  */
 export function WhatsAppForm({ number, projectTypes, greeting, signoff, directMessage }: Props) {
+  const t = useUI().wa
   const id = useId()
   const [v, setV] = useState<Values>(EMPTY)
   const [touched, setTouched] = useState<Record<string, boolean>>({})
@@ -61,14 +65,14 @@ export function WhatsAppForm({ number, projectTypes, greeting, signoff, directMe
       if (restored.current) sessionStorage.setItem(STORE, JSON.stringify(v))
     } catch {}
     // The description grows with what is written.
-    const t = about.current
-    if (t) {
-      t.style.height = 'auto'
-      t.style.height = `${t.scrollHeight}px`
+    const box = about.current
+    if (box) {
+      box.style.height = 'auto'
+      box.style.height = `${box.scrollHeight}px`
     }
   }, [v])
 
-  const errors = errorsOf(v)
+  const errors = errorsOf(v, t)
   const show = (k: 'name' | 'phone') => (touched[k] ? errors[k] : '')
   const set = (k: keyof Values) => (e: React.ChangeEvent<HTMLInputElement | HTMLSelectElement | HTMLTextAreaElement>) =>
     setV((s) => ({ ...s, [k]: e.target.value }))
@@ -78,9 +82,9 @@ export function WhatsAppForm({ number, projectTypes, greeting, signoff, directMe
   const message = () => {
     const lines: string[] = []
     if (greeting) lines.push(greeting, '')
-    lines.push(`שם: ${v.name.trim()}`, `טלפון: ${v.phone.trim()}`)
-    if (v.type) lines.push(`סוג הפרויקט: ${v.type}`)
-    if (v.about.trim()) lines.push(`קצת על הרעיון: ${v.about.trim()}`)
+    lines.push(`${t.msgName}: ${v.name.trim()}`, `${t.msgPhone}: ${v.phone.trim()}`)
+    if (v.type) lines.push(`${t.msgType}: ${v.type}`)
+    if (v.about.trim()) lines.push(`${t.msgIdea}: ${v.about.trim()}`)
     if (signoff) lines.push('', signoff)
     return lines.join('\n')
   }
@@ -119,7 +123,7 @@ export function WhatsAppForm({ number, projectTypes, greeting, signoff, directMe
     <form noValidate onSubmit={submit} data-wa-avoid className="grid gap-[1.1rem] md:gap-8">
       <div>
         <label htmlFor={`${id}-name`} className={label}>
-          איך קוראים לכם?
+          {t.name}
         </label>
         <input
           id={`${id}-name`}
@@ -140,7 +144,7 @@ export function WhatsAppForm({ number, projectTypes, greeting, signoff, directMe
 
       <div>
         <label htmlFor={`${id}-phone`} className={label}>
-          מה מספר הטלפון שלכם?
+          {t.phone}
         </label>
         <input
           id={`${id}-phone`}
@@ -156,7 +160,7 @@ export function WhatsAppForm({ number, projectTypes, greeting, signoff, directMe
           value={v.phone}
           onChange={set('phone')}
           onBlur={leave('phone')}
-          className={cn(field, 'text-right')}
+          className={cn(field, 'text-right site-ltr:text-left')}
         />
         <FieldError id={`${id}-phone-err`} text={show('phone')} />
       </div>
@@ -164,7 +168,7 @@ export function WhatsAppForm({ number, projectTypes, greeting, signoff, directMe
       {projectTypes.length > 0 && (
         <div>
           <label htmlFor={`${id}-type`} className={label}>
-            מה הייתם רוצים לבנות? <span className="font-sans text-sm font-normal text-body">(לא חובה)</span>
+            {t.type} <span className="font-sans text-sm font-normal text-body">{t.optional}</span>
           </label>
           <div className="relative">
             <select
@@ -172,16 +176,16 @@ export function WhatsAppForm({ number, projectTypes, greeting, signoff, directMe
               name="type"
               value={v.type}
               onChange={set('type')}
-              className={cn(field, 'cursor-pointer appearance-none pe-0 ps-8', !v.type && 'text-ink/45')}
+              className={cn(field, 'cursor-pointer appearance-none pe-0 ps-8 site-ltr:ps-0 site-ltr:pe-8', !v.type && 'text-ink/45')}
             >
-              <option value="">בחרו סוג פרויקט</option>
-              {projectTypes.map((t) => (
-                <option key={t} value={t} className="text-ink">
-                  {t}
+              <option value="">{t.chooseType}</option>
+              {projectTypes.map((type) => (
+                <option key={type} value={type} className="text-ink">
+                  {type}
                 </option>
               ))}
             </select>
-            <svg aria-hidden viewBox="0 0 16 16" className="pointer-events-none absolute top-1/2 left-1 size-4 -translate-y-1/2 text-ink/60" fill="none" stroke="currentColor" strokeWidth="1.8">
+            <svg aria-hidden viewBox="0 0 16 16" className="pointer-events-none absolute top-1/2 left-1 size-4 site-ltr:right-1 site-ltr:left-auto -translate-y-1/2 text-ink/60" fill="none" stroke="currentColor" strokeWidth="1.8">
               <path d="m3.5 6 4.5 4.5L12.5 6" strokeLinecap="round" strokeLinejoin="round" />
             </svg>
           </div>
@@ -190,7 +194,7 @@ export function WhatsAppForm({ number, projectTypes, greeting, signoff, directMe
 
       <div>
         <label htmlFor={`${id}-about`} className={label}>
-          ספרו לנו קצת על הרעיון <span className="font-sans text-sm font-normal text-body">(לא חובה)</span>
+          {t.idea} <span className="font-sans text-sm font-normal text-body">{t.optional}</span>
         </label>
         <textarea
           ref={about}
@@ -199,7 +203,7 @@ export function WhatsAppForm({ number, projectTypes, greeting, signoff, directMe
           rows={1}
           value={v.about}
           onChange={set('about')}
-          placeholder="כמה מילים על העסק או על מה שחשבתם לבנות. לא צריך אפיון מסודר :)"
+          placeholder={t.ideaPlaceholder}
           className={cn(field, 'min-h-[3.4rem] md:min-h-[5.5rem] resize-none overflow-hidden leading-[1.6]')}
         />
       </div>
@@ -211,27 +215,27 @@ export function WhatsAppForm({ number, projectTypes, greeting, signoff, directMe
           className="btn-primary min-h-14 w-full justify-center gap-3 text-lg disabled:cursor-not-allowed disabled:opacity-50 disabled:hover:translate-y-0 sm:w-auto sm:justify-self-start sm:px-10"
         >
           <Icon name="whatsapp" className="size-5" />
-          ממשיכים לוואטסאפ
-          <span aria-hidden>←</span>
+          {t.submit}
+          <Arrow />
         </button>
 
         {!number && (
           // Never a placeholder number: say plainly that the channel is not connected yet.
           <p role="status" className="m-0 text-sm leading-relaxed text-ink">
-            ערוץ הוואטסאפ עדיין לא מחובר באתר, ולכן אי אפשר להמשיך כרגע.
+            {t.notConnected}
           </p>
         )}
 
         {opened && (
           // Opening WhatsApp is not sending: the visitor still presses send there.
           <div role="status" className="border-s-2 border-brand ps-4 text-[0.95rem] leading-relaxed text-ink">
-            <p className="m-0">פתחנו את וואטסאפ עם ההודעה מוכנה. כדי שנקבל אותה, צריך ללחוץ שם על שליחה.</p>
+            <p className="m-0">{t.opened}</p>
             <p className="m-0 mt-2 flex flex-wrap gap-x-5 gap-y-1">
               <a href={opened} data-track="off" target="_blank" rel="noopener noreferrer" className="font-semibold text-brand underline underline-offset-4">
-                לא נפתח? נסו שוב
+                {t.retry}
               </a>
               <button type="button" onClick={copy} className="font-semibold text-brand underline underline-offset-4">
-                {copied ? 'ההודעה הועתקה' : 'העתקת ההודעה'}
+                {copied ? t.copied : t.copy}
               </button>
             </p>
           </div>
@@ -239,14 +243,14 @@ export function WhatsAppForm({ number, projectTypes, greeting, signoff, directMe
 
         {number && (
           <p className="m-0 text-[0.95rem] text-body">
-            מעדיפים פשוט לכתוב לנו?{' '}
+            {t.preferDirect}{' '}
             <a
               href={waUrl(number, directMessage)}
               target="_blank"
               rel="noopener noreferrer"
               className="font-semibold text-ink underline decoration-ink/30 underline-offset-4 hover:text-brand hover:decoration-brand"
             >
-              פתחו שיחה בוואטסאפ
+              {t.openChat}
             </a>
           </p>
         )}

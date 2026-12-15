@@ -7,6 +7,7 @@ import { Section, SectionHeader } from '@/components/Section'
 import type { FAQBlock as FAQBlockProps, Faq } from '@/payload-types'
 import { getPayloadClient } from '@/utilities/payload'
 import { faqJsonLd } from '@/utilities/seo'
+import { getLocale } from '@/i18n/server'
 
 export async function FAQBlock({
   eyebrow,
@@ -20,7 +21,7 @@ export async function FAQBlock({
 
   if (faqs.length === 0) {
     const payload = await getPayloadClient()
-    const res = await payload.find({ collection: 'faqs', sort: '_order', limit: 50, depth: 1 })
+    const res = await payload.find({ locale: await getLocale(), collection: 'faqs', sort: '_order', limit: 50, depth: 1 })
     faqs = res.docs
   }
 

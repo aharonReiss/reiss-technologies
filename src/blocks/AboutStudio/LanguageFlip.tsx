@@ -1,11 +1,12 @@
 'use client'
 
-import Link from 'next/link'
+import { SiteLink as Link, useUI } from '@/i18n/client'
 import React, { useRef } from 'react'
 
 import { Media } from '@/components/Media'
 import type { Media as MediaDoc } from '@/payload-types'
 import { clamp, useProgress } from './useProgress'
+import { Arrow } from '@/components/Arrow'
 
 type Screen = { label: string; desktop: MediaDoc | number; phone: MediaDoc | number }
 type Props = {
@@ -38,6 +39,7 @@ const edge = (k: number): React.CSSProperties => ({ left: `calc((1 - var(--t${k}
  * screen. Reduced motion: the last screen, still.
  */
 export function LanguageFlip({ eyebrow, heading, text, href, linkLabel, screens }: Props) {
+  const t = useUI()
   const ref = useRef<HTMLDivElement>(null)
   const n = screens.length
 
@@ -47,10 +49,10 @@ export function LanguageFlip({ eyebrow, heading, text, href, linkLabel, screens 
       const el = ref.current!
       let active = 0
       for (let k = 1; k < n; k++) {
-        const t = clamp((p - start(k, n)) / WIPE)
-        el.style.setProperty(`--t${k}`, t.toFixed(4))
-        el.style.setProperty(`--e${k}`, t > 0 && t < 1 ? '1' : '0')
-        if (t >= 0.5) active = k
+        const done = clamp((p - start(k, n)) / WIPE)
+        el.style.setProperty(`--t${k}`, done.toFixed(4))
+        el.style.setProperty(`--e${k}`, done > 0 && done < 1 ? '1' : '0')
+        if (done >= 0.5) active = k
       }
       el.querySelectorAll<HTMLElement>('[data-lang]').forEach((node, i) => node.toggleAttribute('data-on', i === active))
     },
@@ -58,7 +60,7 @@ export function LanguageFlip({ eyebrow, heading, text, href, linkLabel, screens 
   )
 
   const labels = (
-    <ol className="m-0 flex list-none flex-wrap gap-x-5 gap-y-2 p-0 font-display text-base font-bold md:text-lg" aria-label="השפות באתר">
+    <ol className="m-0 flex list-none flex-wrap gap-x-5 gap-y-2 p-0 font-display text-base font-bold md:text-lg" aria-label={t.siteLanguages}>
       {screens.map((s, i) => {
         // The arrow shows which way the language reads, so the flip is seen, not explained.
         const rtl = /[֐-׿]/.test(s.label)
@@ -90,14 +92,14 @@ export function LanguageFlip({ eyebrow, heading, text, href, linkLabel, screens 
               href={href}
               className="mt-8 inline-flex min-h-11 items-center gap-2 font-display text-base font-bold text-white underline decoration-white/30 underline-offset-[6px] transition-colors hover:text-brand hover:decoration-brand focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-brand max-md:hidden"
             >
-              {linkLabel || 'לסיפור הפרויקט המלא'}
-              <span aria-hidden>←</span>
+              {linkLabel || t.fullProjectStory}
+              <Arrow />
             </Link>
           )}
         </div>
 
         <div className="relative md:col-span-8 md:col-start-5">
-          {/* Desktop: the browser, with the phone over its lower left corner */}
+          {/* Desktop: the browser, with the phone over its lower end corner */}
           <div className="relative hidden pb-[8%] ps-0 pe-[10%] md:block">
             <div className="overflow-hidden rounded-xl bg-ink-soft ring-1 ring-white/15 shadow-[0_40px_80px_-30px_rgb(0_0_0/0.6)]">
               <div className="flex h-7 items-center gap-1.5 border-b border-white/10 px-3" dir="ltr">
@@ -117,7 +119,7 @@ export function LanguageFlip({ eyebrow, heading, text, href, linkLabel, screens 
                 ))}
               </div>
             </div>
-            <div className="absolute bottom-0 left-0 w-[24%]">
+            <div className="absolute end-0 bottom-0 w-[24%]">
               <PhoneScreens screens={screens} sizes="(min-width: 768px) 16vw, 1px" />
             </div>
           </div>
@@ -131,8 +133,8 @@ export function LanguageFlip({ eyebrow, heading, text, href, linkLabel, screens 
               href={href}
               className="mt-8 inline-flex min-h-11 items-center gap-2 font-display text-base font-bold text-white underline decoration-white/30 underline-offset-[6px] md:hidden"
             >
-              {linkLabel || 'לסיפור הפרויקט המלא'}
-              <span aria-hidden>←</span>
+              {linkLabel || t.fullProjectStory}
+              <Arrow />
             </Link>
           )}
         </div>

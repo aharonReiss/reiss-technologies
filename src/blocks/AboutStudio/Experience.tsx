@@ -3,6 +3,8 @@
 import React, { useId, useRef } from 'react'
 
 import { clamp, useProgress } from './useProgress'
+import { useLocale } from '@/i18n/client'
+import { localeMeta } from '@/i18n/config'
 
 type Props = { eyebrow?: string | null; years: number; label: string; text?: string | null }
 
@@ -28,6 +30,7 @@ const desktop = () => window.innerWidth >= 768
  */
 export function Experience({ eyebrow, years, label, text }: Props) {
   const ref = useRef<HTMLDivElement>(null)
+  const rtl = localeMeta[useLocale()].dir === 'rtl'
   const clip = useId().replace(/:/g, '')
   const digits = String(years)
   const w = 330 * digits.length + 40
@@ -62,18 +65,19 @@ export function Experience({ eyebrow, years, label, text }: Props) {
               <rect width={w} height={520} className="fill-ink/[0.05]" />
               {lines.map((l, i) => {
                 const y = 26 + i * 18.6
-                const end = w - 30 - l.indent * 34 // lines start at the right
+                // Lines are written from the side the language reads from.
+                const start = rtl ? w - 30 - l.indent * 34 : 30 + l.indent * 34
                 const width = (w - 60 - l.indent * 34) * l.length + 60
                 return (
                   <rect
                     key={i}
                     className={`xp-line ${l.accent ? 'fill-brand' : i % 2 ? 'fill-ink' : 'fill-ink/80'}`}
-                    x={end - width}
+                    x={rtl ? start - width : start}
                     y={y}
                     width={width}
                     height={11}
                     rx={5.5}
-                    style={{ transformOrigin: `${end}px ${y}px` }}
+                    style={{ transformOrigin: `${start}px ${y}px` }}
                   />
                 )
               })}

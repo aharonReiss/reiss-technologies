@@ -1,11 +1,13 @@
 'use client'
 
-import { usePathname, useSearchParams } from 'next/navigation'
+import { useSearchParams } from 'next/navigation'
 import React, { useActionState, useEffect } from 'react'
 
 import { Icon } from '@/components/Icon'
 import { track } from '@/utilities/track'
 import { type LeadFormState, submitLead } from './actions'
+import { useLocale, useSitePath, useUI } from '@/i18n/client'
+import { localePath } from '@/i18n/config'
 
 type Props = {
   services: string[]
@@ -18,7 +20,9 @@ const fieldClass =
   'w-full rounded-xl border border-line bg-white px-4 py-3.5 text-ink placeholder:text-body/50 transition focus:border-brand focus:ring-4 focus:ring-brand/10 focus:outline-none'
 
 export function ContactFormClient({ services, submitLabel, successMessage, dark }: Props) {
-  const pathname = usePathname()
+  const locale = useLocale()
+  const pathname = localePath(locale, useSitePath())
+  const t = useUI()
   const params = useSearchParams()
   const [state, action, pending] = useActionState<LeadFormState, FormData>(submitLead, {
     status: 'idle',
@@ -47,54 +51,55 @@ export function ContactFormClient({ services, submitLabel, successMessage, dark 
       className={`relative grid gap-4 rounded-card p-6 sm:grid-cols-2 md:p-8 ${dark ? 'bg-ink-soft' : 'bg-white shadow-xl shadow-ink/5'}`}
     >
       <input type="hidden" name="page" value={pathname} />
+      <input type="hidden" name="locale" value={locale} />
       {['utm_source', 'utm_medium', 'utm_campaign'].map((k) => (
         <input key={k} type="hidden" name={k} value={params.get(k) ?? ''} />
       ))}
       <div aria-hidden className="pointer-events-none absolute size-px overflow-hidden opacity-0">
         <label>
-          אתר
+          {t.website}
           <input name="website" tabIndex={-1} autoComplete="off" />
         </label>
       </div>
 
-      <Field label="שם מלא" required>
+      <Field label={t.fullName} required>
         <input name="name" required autoComplete="name" className={fieldClass} />
       </Field>
-      <Field label="טלפון" required>
+      <Field label={t.phone} required>
         <input
           name="phone"
           type="tel"
           required
           dir="ltr"
           autoComplete="tel"
-          className={`${fieldClass} text-end`}
+          className={`${fieldClass} text-end site-ltr:text-start`}
         />
       </Field>
-      <Field label="אימייל">
-        <input name="email" type="email" dir="ltr" autoComplete="email" className={`${fieldClass} text-end`} />
+      <Field label={t.email}>
+        <input name="email" type="email" dir="ltr" autoComplete="email" className={`${fieldClass} text-end site-ltr:text-start`} />
       </Field>
       {services.length > 0 ? (
-        <Field label="במה מדובר?">
+        <Field label={t.whatAbout}>
           <select
             name="service"
             // Preselect the package chosen in the pricing block (?service=…).
             defaultValue={services.includes(params.get('service') ?? '') ? params.get('service')! : ''}
             className={fieldClass}
           >
-            <option value="">בחרו…</option>
+            <option value="">{t.choose}</option>
             {services.map((s) => (
               <option key={s}>{s}</option>
             ))}
-            <option>עדיין לא בטוחים</option>
-            <option>אחר</option>
+            <option>{t.notSure}</option>
+            <option>{t.other}</option>
           </select>
         </Field>
       ) : (
-        <Field label="שם העסק">
+        <Field label={t.businessName}>
           <input name="company" autoComplete="organization" className={fieldClass} />
         </Field>
       )}
-      <Field label="ספרו לנו קצת על הפרויקט" className="sm:col-span-2">
+      <Field label={t.aboutProject} className="sm:col-span-2">
         <textarea name="message" rows={4} className={fieldClass} />
       </Field>
 
@@ -105,7 +110,7 @@ export function ContactFormClient({ services, submitLabel, successMessage, dark 
       )}
 
       <button type="submit" disabled={pending} className="btn-primary disabled:opacity-60 sm:col-span-2">
-        {pending ? 'שולח…' : submitLabel}
+        {pending ? t.sending : submitLabel}
         {!pending && <Icon name="arrow" className="size-5" />}
       </button>
     </form>

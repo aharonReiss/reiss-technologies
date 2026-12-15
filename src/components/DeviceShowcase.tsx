@@ -55,7 +55,7 @@ export function DeviceShowcase({ desktop, mobile, url, badge, dark, className }:
 
         {/* Browser */}
         {desktop && (
-          <div className="relative me-[14%] origin-right transition-transform duration-700 ease-out [transform:rotateY(-16deg)_rotateX(6deg)_rotateZ(-1.5deg)] group-hover/showcase:[transform:rotateY(-6deg)_rotateX(2deg)_rotateZ(0deg)] motion-reduce:transition-none">
+          <div className="relative me-[14%] origin-right site-ltr:origin-left transition-transform duration-700 ease-out [transform:rotateY(-16deg)_rotateX(6deg)_rotateZ(-1.5deg)] site-ltr:[transform:rotateY(16deg)_rotateX(6deg)_rotateZ(1.5deg)] group-hover/showcase:[transform:rotateY(-6deg)_rotateX(2deg)_rotateZ(0deg)] site-ltr:group-hover/showcase:[transform:rotateY(6deg)_rotateX(2deg)_rotateZ(0deg)] motion-reduce:transition-none">
             <div className="overflow-hidden rounded-xl border border-black/5 bg-white shadow-[0_30px_60px_-20px_rgb(11_13_23/0.35)] md:rounded-2xl">
               <div dir="ltr" className="flex items-center gap-3 border-b border-line bg-muted/80 px-3 py-2 md:px-4 md:py-2.5">
                 <span className="hidden flex-1 justify-center sm:flex">
